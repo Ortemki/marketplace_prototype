@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: n5deal-app
+    container_name: n5deal-app
+    restart: unless-stopped
+    ports:
+      - "8085:8000"
+      - "5173:5173"
+    volumes:
+      - .:/var/www
+    networks:
+      - n5deal-network
+
+networks:
+  n5deal-network:
+    driver: bridge
