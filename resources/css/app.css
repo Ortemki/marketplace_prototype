@@ -2,8 +2,81 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../js/**/*.vue';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --color-navy: #0b1b4a;
+    --color-brand: #2f6bff;
+    --color-muted: #8a94a6;
+    --color-line: #e6eaf2;
+    --color-disabled: #d0d5dd;
+}
+
+.auth-input {
+    height: 3rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line);
+    background: #fff;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+    color: var(--color-navy);
+    outline: none;
+}
+
+.auth-input::placeholder {
+    color: color-mix(in srgb, var(--color-muted) 80%, transparent);
+}
+
+.auth-input:focus {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 15%, transparent);
+}
+
+.auth-primary-btn {
+    display: flex;
+    height: 3rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: var(--color-disabled);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #fff;
+    transition: background-color 0.15s ease;
+}
+
+.auth-primary-btn:not(:disabled) {
+    background: var(--color-navy);
+}
+
+.auth-primary-btn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-navy) 90%, #000);
+}
+
+.auth-primary-btn:disabled {
+    cursor: not-allowed;
+}
+
+.auth-social-btn {
+    display: flex;
+    height: 3rem;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border-radius: 1rem;
+    border: 1px solid color-mix(in srgb, var(--color-navy) 15%, transparent);
+    background: #fff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-navy);
+}
+
+.auth-social-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
 }

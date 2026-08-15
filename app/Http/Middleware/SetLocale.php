@@ -12,10 +12,21 @@ class SetLocale
 {
     public static function apply(Request $request): void
     {
+        /** @var list<string> $availableLocales */
         $availableLocales = config('app.available_locales', ['en']);
-        $locale = $request->getPreferredLanguage($availableLocales);
+        $fallback = (string) config('app.fallback_locale', 'en');
 
-        App::setLocale($locale ?? config('app.fallback_locale', 'en'));
+        $candidate = $request->hasSession()
+            ? $request->session()->get('locale')
+            : null;
+
+        $candidate ??= $request->cookie('locale');
+
+        $locale = is_string($candidate) && in_array($candidate, $availableLocales, true)
+            ? $candidate
+            : $fallback;
+
+        App::setLocale($locale);
     }
 
     /**

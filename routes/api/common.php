@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 
+use App\Http\Controllers\Locale\SwitchLocaleController;
 use Illuminate\Support\Facades\Route;
 
 Route::name('api.')->group(function (): void {
-    // Shared public API (dictionaries, health-related data).
+    Route::post('locale', SwitchLocaleController::class)->name('locale.switch');
 });
