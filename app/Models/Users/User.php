@@ -5,6 +5,7 @@ namespace App\Models\Users;
 
 use App\Enums\Users\UserStatus;
 use App\Models\Assets\Asset;
+use App\Models\Assets\AssetPurchase;
 use App\Models\Messages\Message;
 use App\Models\Roles\Role;
 use Database\Factories\Users\UserFactory;
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Asset> $assets
  * @property-read Collection<int, Message> $sentMessages
  * @property-read Collection<int, Message> $receivedMessages
+ * @property-read Collection<int, AssetPurchase> $assetPurchases
  */
 class User extends Authenticatable
 {
@@ -95,5 +97,10 @@ class User extends Authenticatable
     public function receivedMessages(): HasMany
     {
         return $this->hasMany(Message::class, 'receiver_id');
+    }
+
+    public function assetPurchases(): HasMany
+    {
+        return $this->hasMany(AssetPurchase::class, 'buyer_id');
     }
 }

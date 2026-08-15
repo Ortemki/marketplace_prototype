@@ -16,6 +16,7 @@ class RolePermissionSeeder extends Seeder
             'assets.view' => 'View assets',
             'assets.create' => 'Create assets',
             'assets.moderate' => 'Moderate assets',
+            'assets.purchase' => 'Purchase assets',
             'buyers.view' => 'View buyers',
             'users.view' => 'View users',
             'users.moderate' => 'Moderate users',
@@ -30,6 +31,7 @@ class RolePermissionSeeder extends Seeder
         $rolePermissions = [
             RoleType::Buyer->value => [
                 'assets.view',
+                'assets.purchase',
                 'profile.update',
                 'messages.send',
             ],

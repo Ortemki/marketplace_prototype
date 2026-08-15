@@ -8,8 +8,11 @@ export default defineConfig({
         laravel({
             input: [
                 'resources/css/app.css',
+                'resources/css/pages/auth.css',
+                'resources/css/pages/marketplace.css',
                 'resources/js/app.js',
                 'resources/js/auth.js',
+                'resources/js/marketplace.js',
             ],
             refresh: true,
         }),

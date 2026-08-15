@@ -12,6 +12,15 @@ return [
     'service_unavailable' => 'Der Dienst ist vorübergehend nicht verfügbar. Bitte versuchen Sie es später erneut.',
     'entities' => [
         'role_not_found' => 'Die Rolle „:role“ ist im Projekt nicht konfiguriert.',
+        'buyer_profile_not_found' => 'Ihr Käuferprofil konnte nicht gefunden werden.',
+        'asset_not_found' => 'Dieses Asset konnte nicht gefunden werden oder ist nicht mehr verfügbar.',
+    ],
+    'buyer' => [
+        'insufficient_balance' => 'Sie haben nicht genug Guthaben in dieser Währung, um den Kauf abzuschließen.',
+        'asset_already_purchased' => 'Sie haben dieses Asset bereits gekauft.',
+    ],
+    'messages' => [
+        'recipient_unavailable' => 'Der Verkäufer kann derzeit keine Nachrichten empfangen.',
     ],
     'permissions' => [
         'denied' => 'Sie haben keine Berechtigung, diese Aktion auszuführen.',

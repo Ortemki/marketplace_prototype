@@ -103,7 +103,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import axios from 'axios';
 import { useI18n } from '../i18n/locale';
 import BrandMark from '../components/auth/BrandMark.vue';
-import LanguageSwitcher from '../components/auth/LanguageSwitcher.vue';
+import LanguageSwitcher from '../components/common/LanguageSwitcher.vue';
 import RegisterPanel from '../components/auth/RegisterPanel.vue';
 import LoginPanel from '../components/auth/LoginPanel.vue';
 
@@ -218,7 +218,7 @@ async function submitRegister() {
   errors.value = {};
 
   try {
-    await axios.post('/api/auth/register', {
+    const response = await axios.post('/auth/register', {
       name: registerForm.name,
       email: registerForm.email,
       password: registerForm.password,
@@ -226,7 +226,7 @@ async function submitRegister() {
       role_slug: registerForm.role_slug,
     });
 
-    window.location.assign('/');
+    window.location.assign(response.data.home_url);
   } catch (error) {
     applyApiErrors(error);
   } finally {
@@ -239,13 +239,13 @@ async function submitLogin() {
   errors.value = {};
 
   try {
-    await axios.post('/api/auth/login', {
+    const response = await axios.post('/auth/login', {
       email: loginForm.email,
       password: loginForm.password,
       remember: loginForm.remember,
     });
 
-    window.location.assign('/');
+    window.location.assign(response.data.home_url);
   } catch (error) {
     applyApiErrors(error);
   } finally {
@@ -253,80 +253,3 @@ async function submitLogin() {
   }
 }
 </script>
-
-<style scoped>
-.auth-brand {
-  background: linear-gradient(165deg, #4b8dff 0%, #2f6bff 42%, #1d4ed8 100%);
-  transition: left 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.auth-form-pane {
-  transition: left 0.7s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.auth-form-card {
-  transition: height 0.45s cubic-bezier(0.65, 0, 0.35, 1);
-}
-
-.auth-blob {
-  pointer-events: none;
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(8px);
-}
-
-.auth-blob-a {
-  top: -80px;
-  right: -40px;
-  height: 280px;
-  width: 280px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 70%);
-}
-
-.auth-blob-b {
-  bottom: -60px;
-  left: -80px;
-  height: 320px;
-  width: 360px;
-  background: radial-gradient(circle, rgba(14, 70, 210, 0.55), transparent 70%);
-}
-
-.auth-blob-c {
-  top: 38%;
-  left: 18%;
-  height: 180px;
-  width: 220px;
-  transform: rotate(-18deg);
-  background: radial-gradient(circle, rgba(147, 197, 253, 0.35), transparent 70%);
-}
-
-.auth-ghost-btn {
-  display: inline-flex;
-  min-width: 168px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.85);
-  padding: 0.7rem 1.75rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #fff;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.auth-ghost-btn:hover {
-  background: #fff;
-  color: #1d4ed8;
-}
-
-.copy-enter-active,
-.copy-leave-active {
-  transition: opacity 0.45s ease, transform 0.45s ease;
-}
-
-.copy-enter-from,
-.copy-leave-to {
-  opacity: 0;
-  transform: translateY(8px);
-}
-</style>

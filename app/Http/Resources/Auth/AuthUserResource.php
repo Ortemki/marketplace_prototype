@@ -22,6 +22,7 @@ class AuthUserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role_slug' => $this->role->slug->value,
+            'home_url' => route($this->role->slug->value.'.home', [], false),
             'permissions' => $this->role->permissions->pluck('slug')->values()->all(),
         ];
     }

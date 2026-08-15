@@ -4,68 +4,82 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Enums\Roles\RoleType;
+use App\Enums\Users\UserStatus;
 use App\Models\Roles\Permission;
 use App\Models\Roles\Role;
 use App\Models\Users\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Hash;
 
 trait CreatesUsers
 {
-    /**
-     * @param array<string, mixed> $attributes
-     */
-    protected function createUser(
-        RoleType $roleType = RoleType::Buyer,
-        array $attributes = [],
-    ): User {
-        $role = $this->createRole($roleType);
-
-        return User::factory()->create(array_merge(
-            $attributes,
-            ['role_id' => $role->id],
-        ));
+    protected function createBuyer(array $overrides = []): User
+    {
+        return $this->createUserWithRole(RoleType::Buyer, $overrides);
     }
 
-    /**
-     * @param array<string, mixed> $attributes
-     */
-    protected function createBuyer(array $attributes = []): User
+    protected function createSeller(array $overrides = []): User
     {
-        return $this->createUser(RoleType::Buyer, $attributes);
+        return $this->createUserWithRole(RoleType::Seller, $overrides);
     }
 
-    /**
-     * @param array<string, mixed> $attributes
-     */
-    protected function createSeller(array $attributes = []): User
+    protected function createManager(array $overrides = []): User
     {
-        return $this->createUser(RoleType::Seller, $attributes);
-    }
-
-    /**
-     * @param array<string, mixed> $attributes
-     */
-    protected function createManager(array $attributes = []): User
-    {
-        return $this->createUser(RoleType::Manager, $attributes);
+        return $this->createUserWithRole(RoleType::Manager, $overrides);
     }
 
     protected function createRole(RoleType $roleType): Role
     {
-        return Role::query()->firstOrCreate(
-            ['slug' => $roleType->value],
-            ['name' => $roleType->label()],
-        );
+        $this->seedRoles();
+
+        return Role::query()->where('slug', $roleType)->firstOrFail();
     }
 
-    protected function grantPermission(User $user, string $slug): Permission
+    protected function grantPermission(User $user, string $permissionSlug): void
     {
-        $permission = Permission::query()->firstOrCreate(
-            ['slug' => $slug],
-            ['name' => $slug],
-        );
+        $this->seedRoles();
 
-        $user->role->permissions()->syncWithoutDetaching($permission);
+        $permission = Permission::query()->where('slug', $permissionSlug)->firstOrFail();
+        $user->role->permissions()->syncWithoutDetaching([$permission->id]);
+        $user->unsetRelation('role');
+    }
 
-        return $permission;
+    /**
+     * @param array<string, mixed> $overrides
+     */
+    private function createUserWithRole(RoleType $roleType, array $overrides = []): User
+    {
+        $role = $this->createRole($roleType);
+
+        /** @var User $user */
+        $user = User::query()->create(array_merge([
+            'role_id' => $role->id,
+            'name' => fake()->name(),
+            'email' => fake()->unique()->safeEmail(),
+            'password' => Hash::make('password'),
+            'status' => UserStatus::Active,
+            'email_verified_at' => now(),
+        ], $overrides));
+
+        if ($roleType === RoleType::Buyer) {
+            $user->buyerProfile()->create([]);
+        }
+
+        if ($roleType === RoleType::Seller) {
+            $user->sellerProfile()->create([
+                'company_name' => fake()->company(),
+            ]);
+        }
+
+        return $user->fresh(['role.permissions', 'buyerProfile']);
+    }
+
+    private function seedRoles(): void
+    {
+        if (Role::query()->exists()) {
+            return;
+        }
+
+        $this->seed(RolePermissionSeeder::class);
     }
 }

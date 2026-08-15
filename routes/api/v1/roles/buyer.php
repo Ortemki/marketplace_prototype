@@ -1,0 +1,38 @@
+<?php
+declare(strict_types=1);
+
+use App\Http\Controllers\Api\V1\Buyer\Assets\GetAssetPurchaseQuoteController;
+use App\Http\Controllers\Api\V1\Buyer\Assets\GetBuyerAssetController;
+use App\Http\Controllers\Api\V1\Buyer\Assets\ListBuyerAssetsController;
+use App\Http\Controllers\Api\V1\Buyer\Assets\PurchaseAssetController;
+use App\Http\Controllers\Api\V1\Buyer\Messages\SendBuyerMessageController;
+use App\Http\Controllers\Api\V1\Buyer\Profile\GetBuyerProfileController;
+use App\Http\Controllers\Api\V1\Buyer\Profile\UpdateBuyerProfileController;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('buyer')->name('api.v1.buyer.')->middleware(['auth', 'active'])->group(function (): void {
+    Route::middleware('permission:assets.view')->group(function (): void {
+        Route::get('assets', ListBuyerAssetsController::class)->name('assets.index');
+        Route::get('assets/{asset}', GetBuyerAssetController::class)
+            ->where('asset', '[a-z0-9-]+')
+            ->name('assets.show');
+    });
+
+    Route::middleware('permission:assets.purchase')->group(function (): void {
+        Route::get('assets/{asset}/purchase-quote', GetAssetPurchaseQuoteController::class)
+            ->where('asset', '[a-z0-9-]+')
+            ->name('assets.purchase-quote');
+        Route::post('assets/{asset}/purchase', PurchaseAssetController::class)
+            ->where('asset', '[a-z0-9-]+')
+            ->name('assets.purchase');
+    });
+
+    Route::middleware('permission:profile.update')->group(function (): void {
+        Route::get('profile', GetBuyerProfileController::class)->name('profile.show');
+        Route::put('profile', UpdateBuyerProfileController::class)->name('profile.update');
+    });
+
+    Route::middleware('permission:messages.send')->group(function (): void {
+        Route::post('messages', SendBuyerMessageController::class)->name('messages.store');
+    });
+});

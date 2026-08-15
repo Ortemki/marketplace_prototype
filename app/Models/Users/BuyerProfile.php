@@ -10,18 +10,18 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $user_id
  * @property string|null $bio
- * @property int|null $min_budget_cents
- * @property int|null $max_budget_cents
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property-read User $user
  * @property-read Collection<int, Category> $categories
+ * @property-read Collection<int, BuyerBudget> $budgets
  */
 class BuyerProfile extends Model
 {
@@ -31,21 +31,11 @@ class BuyerProfile extends Model
     protected $fillable = [
         'user_id',
         'bio',
-        'min_budget_cents',
-        'max_budget_cents',
     ];
 
     protected static function newFactory(): BuyerProfileFactory
     {
         return BuyerProfileFactory::new();
-    }
-
-    protected function casts(): array
-    {
-        return [
-            'min_budget_cents' => 'integer',
-            'max_budget_cents' => 'integer',
-        ];
     }
 
     public function user(): BelongsTo
@@ -56,5 +46,10 @@ class BuyerProfile extends Model
     public function categories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'buyer_category');
+    }
+
+    public function budgets(): HasMany
+    {
+        return $this->hasMany(BuyerBudget::class);
     }
 }

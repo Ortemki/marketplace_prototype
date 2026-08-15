@@ -24,14 +24,15 @@ return Application::configure(basePath: dirname(__DIR__))
             __DIR__.'/../routes/web/roles/manager.php',
         ],
         api: [
-            __DIR__.'/../routes/api/common.php',
-            __DIR__.'/../routes/api/auth.php',
-            __DIR__.'/../routes/api/roles/buyer.php',
-            __DIR__.'/../routes/api/roles/seller.php',
-            __DIR__.'/../routes/api/roles/manager.php',
+            __DIR__.'/../routes/api/v1/common.php',
+            __DIR__.'/../routes/api/v1/auth.php',
+            __DIR__.'/../routes/api/v1/roles/buyer.php',
+            __DIR__.'/../routes/api/v1/roles/seller.php',
+            __DIR__.'/../routes/api/v1/roles/manager.php',
         ],
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
+        apiPrefix: 'api/v1',
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo(fn () => route('auth.login'));

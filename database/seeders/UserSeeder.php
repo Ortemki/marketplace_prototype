@@ -49,14 +49,15 @@ class UserSeeder extends Seeder
         foreach ($this->rows('buyers') as $row) {
             $profile = $row['profile'];
             $categoryNames = $profile['categories'];
-            unset($profile['categories']);
+            $budgetRows = $profile['budgets'];
+            unset($profile['categories'], $profile['budgets']);
 
             $user = User::query()->updateOrCreate(
                 ['email' => $row['email']],
                 [
                     'role_id' => Catalog::roleId(RoleType::Buyer->value),
                     'name' => $row['name'],
-                    'password' => $password,
+                    'password' => $row['password'] ?? $password,
                     'status' => $row['status'],
                     'email_verified_at' => now(),
                 ],
@@ -70,6 +71,17 @@ class UserSeeder extends Seeder
             $buyerProfile->categories()->sync(
                 Category::query()->whereIn('name', $categoryNames)->pluck('id')->all(),
             );
+
+            $buyerProfile->budgets()->delete();
+
+            foreach ($budgetRows as $budgetRow) {
+                $buyerProfile->budgets()->create([
+                    'currency_id' => Catalog::currencyId($budgetRow['currency']),
+                    'min_budget_cents' => $budgetRow['min_budget_cents'],
+                    'max_budget_cents' => $budgetRow['max_budget_cents'],
+                    'balance_cents' => $budgetRow['balance_cents'] ?? 0,
+                ]);
+            }
         }
     }
 

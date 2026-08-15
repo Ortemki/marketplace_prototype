@@ -19,8 +19,9 @@ class AssetSeeder extends Seeder
             unset($row['features']);
 
             $asset = Asset::query()->updateOrCreate(
-                ['title' => $row['title']],
+                ['slug' => $row['slug']],
                 [
+                    'title' => $row['title'],
                     'seller_id' => Catalog::userIdByEmail($row['seller_email']),
                     'country_code' => $row['country_code'],
                     'category_id' => Catalog::categoryId($row['category']),

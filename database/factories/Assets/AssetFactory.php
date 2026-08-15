@@ -11,6 +11,7 @@ use App\Models\Dictionaries\Currency;
 use App\Models\Dictionaries\LicenseType;
 use App\Models\Users\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Asset>
@@ -82,6 +83,7 @@ class AssetFactory extends Factory
         return [
             'seller_id' => User::factory()->seller(),
             'title' => $listing['title'],
+            'slug' => fn (array $attributes): string => Str::slug($attributes['title']).'-'.fake()->unique()->numerify('######'),
             'country_code' => $listing['country_code'],
             'category_id' => $this->namedId(Category::class, $listing['category']),
             'license_type_id' => $this->namedId(LicenseType::class, $listing['license_type']),

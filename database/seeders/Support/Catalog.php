@@ -70,4 +70,11 @@ final class Catalog
 
         return $id ?? throw new RuntimeException("Asset [{$title}] is not seeded.");
     }
+
+    public static function assetIdBySlug(string $slug): int
+    {
+        $id = Asset::query()->where('slug', $slug)->value('id');
+
+        return $id ?? throw new RuntimeException("Asset [{$slug}] is not seeded.");
+    }
 }

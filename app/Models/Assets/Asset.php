@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $seller_id
  * @property string $title
+ * @property string $slug
  * @property CountryCode $country_code
  * @property int $category_id
  * @property int $license_type_id
@@ -56,6 +57,7 @@ class Asset extends Model
     protected $fillable = [
         'seller_id',
         'title',
+        'slug',
         'country_code',
         'category_id',
         'license_type_id',
@@ -124,5 +126,10 @@ class Asset extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
     }
 }

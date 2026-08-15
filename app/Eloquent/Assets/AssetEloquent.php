@@ -1,0 +1,161 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Eloquent\Assets;
+
+use App\DTOs\Buyer\ListBuyerAssetsDTO;
+use App\Enums\Assets\CountryCode;
+use App\Exceptions\Domain\Assets\AssetNotFoundException;
+use App\Models\Assets\Asset;
+use App\Models\Dictionaries\AssetStatus;
+use App\Models\Dictionaries\Category;
+use App\Models\Dictionaries\Currency;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+
+class AssetEloquent
+{
+    public function __construct(
+        private readonly Asset $model,
+    ) {}
+
+    public function paginateForBuyer(ListBuyerAssetsDTO $filters): LengthAwarePaginator
+    {
+        $query = $this->visibleAssetsQuery();
+
+        if ($filters->search !== null && $filters->search !== '') {
+            $term = '%'.$filters->search.'%';
+
+            $query->where(function (Builder $builder) use ($term): void {
+                $builder
+                    ->where('title', 'like', $term)
+                    ->orWhere('slug', 'like', $term)
+                    ->orWhere('description', 'like', $term)
+                    ->orWhere('regulatory_body', 'like', $term);
+            });
+        }
+
+        if ($filters->countryCode instanceof CountryCode) {
+            $query->where('country_code', $filters->countryCode->value);
+        }
+
+        if ($filters->categoryId !== null) {
+            $query->where('category_id', $filters->categoryId);
+        }
+
+        if ($filters->assetStatusId !== null) {
+            $query->where('asset_status_id', $filters->assetStatusId);
+        }
+
+        if ($filters->currencyId !== null) {
+            $query->where('currency_id', $filters->currencyId);
+        }
+
+        if ($filters->minPriceCents !== null) {
+            $query->where('asking_price_cents', '>=', $filters->minPriceCents);
+        }
+
+        if ($filters->maxPriceCents !== null) {
+            $query->where('asking_price_cents', '<=', $filters->maxPriceCents);
+        }
+
+        return $query
+            ->orderByDesc('is_validated')
+            ->orderByDesc('created_at')
+            ->paginate(
+                perPage: $filters->perPage,
+                page: $filters->page,
+            );
+    }
+
+    /**
+     * @return array{
+     *     categories: list<array{id: int, name: string}>,
+     *     countries: list<array{code: string, label: string}>,
+     *     statuses: list<array{id: int, name: string}>,
+     *     currencies: list<array{id: int, code: string, symbol: string}>
+     * }
+     */
+    public function filterOptions(): array
+    {
+        return [
+            'total_assets' => Asset::query()->where('is_visible', true)->count(),
+            'categories' => Category::query()
+                ->withCount([
+                    'assets as assets_count' => fn ($query) => $query->where('is_visible', true),
+                ])
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (Category $category): array => [
+                    'id' => $category->id,
+                    'name' => $category->name,
+                    'count' => (int) $category->assets_count,
+                ])
+                ->values()
+                ->all(),
+            'countries' => collect(CountryCode::cases())
+                ->map(fn (CountryCode $country): array => [
+                    'code' => $country->value,
+                    'label' => $country->label(),
+                ])
+                ->values()
+                ->all(),
+            'statuses' => AssetStatus::query()
+                ->orderBy('name')
+                ->get(['id', 'name'])
+                ->map(fn (AssetStatus $status): array => [
+                    'id' => $status->id,
+                    'name' => $status->name,
+                ])
+                ->values()
+                ->all(),
+            'currencies' => Currency::query()
+                ->orderBy('code')
+                ->get(['id', 'code', 'symbol'])
+                ->map(fn (Currency $currency): array => [
+                    'id' => $currency->id,
+                    'code' => $currency->code,
+                    'symbol' => $currency->symbol,
+                ])
+                ->values()
+                ->all(),
+        ];
+    }
+
+    /**
+     * @throws AssetNotFoundException
+     */
+    public function findVisibleForBuyerBySlugOrFail(string $slug, bool $trackView = true): Asset
+    {
+        /** @var Asset|null $asset */
+        $asset = $this->visibleAssetsQuery()->where('slug', $slug)->first();
+
+        if ($asset === null) {
+            throw new AssetNotFoundException();
+        }
+
+        if ($trackView) {
+            $asset->increment('views');
+            $asset->refresh();
+        }
+
+        return $asset;
+    }
+
+    /**
+     * @return Builder<Asset>
+     */
+    private function visibleAssetsQuery(): Builder
+    {
+        return $this->model->newQuery()
+            ->where('is_visible', true)
+            ->with([
+                'category',
+                'licenseType',
+                'assetStatus',
+                'currency',
+                'features',
+                'seller.sellerProfile',
+            ]);
+    }
+}

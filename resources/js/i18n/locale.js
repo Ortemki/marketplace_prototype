@@ -29,7 +29,7 @@ export function useI18n() {
 
         locale.value = next;
         applyClientLocale(next);
-        await axios.post('/api/locale', { locale: next });
+        await axios.post('/locale', { locale: next });
     }
 
     return { locale, t, setLocale };

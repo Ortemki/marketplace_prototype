@@ -13,6 +13,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('seller_id')->constrained('users')->cascadeOnDelete();
             $table->string('title');
+            $table->string('slug')->unique();
             $table->char('country_code', 2);
             $table->foreignId('category_id')->constrained()->restrictOnDelete();
             $table->foreignId('license_type_id')->constrained()->restrictOnDelete();

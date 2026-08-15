@@ -7,6 +7,7 @@ return [
     [
         'seller_email' => 'seller1@n5deal.test',
         'title' => 'Operational EMI in Lithuania with SEPA',
+        'slug' => 'operational-emi-in-lithuania-with-sepa',
         'country_code' => CountryCode::LT,
         'category' => 'EMI',
         'license_type' => 'EMI',
@@ -26,6 +27,7 @@ return [
     [
         'seller_email' => 'seller1@n5deal.test',
         'title' => 'Vilnius EMI with card issuing and IBAN',
+        'slug' => 'vilnius-emi-with-card-issuing-and-iban',
         'country_code' => CountryCode::LT,
         'category' => 'Payment',
         'license_type' => 'EMI',
@@ -45,6 +47,7 @@ return [
     [
         'seller_email' => 'seller1@n5deal.test',
         'title' => 'Lithuanian EMI shell with unused limits',
+        'slug' => 'lithuanian-emi-shell-with-unused-limits',
         'country_code' => CountryCode::LT,
         'category' => 'EMI',
         'license_type' => 'EMI',
@@ -64,6 +67,7 @@ return [
     [
         'seller_email' => 'seller1@n5deal.test',
         'title' => 'Unvalidated Lithuanian payment institution',
+        'slug' => 'unvalidated-lithuanian-payment-institution',
         'country_code' => CountryCode::LT,
         'category' => 'Payment',
         'license_type' => 'EMI',
@@ -83,6 +87,7 @@ return [
     [
         'seller_email' => 'seller1@n5deal.test',
         'title' => 'EMI LT',
+        'slug' => 'emi-lt',
         'country_code' => CountryCode::LT,
         'category' => 'EMI',
         'license_type' => 'EMI',
@@ -102,6 +107,7 @@ return [
     [
         'seller_email' => 'seller2@n5deal.test',
         'title' => 'South African FSP Category I',
+        'slug' => 'south-african-fsp-category-i',
         'country_code' => CountryCode::ZA,
         'category' => 'Fintech',
         'license_type' => 'FSP',
@@ -121,6 +127,7 @@ return [
     [
         'seller_email' => 'seller2@n5deal.test',
         'title' => 'Cape Town CASP licence for digital assets',
+        'slug' => 'cape-town-casp-licence-for-digital-assets',
         'country_code' => CountryCode::ZA,
         'category' => 'Crypto',
         'license_type' => 'CASP',
@@ -140,6 +147,7 @@ return [
     [
         'seller_email' => 'seller2@n5deal.test',
         'title' => 'FSCA-licensed advisory FSP with a small book',
+        'slug' => 'fsca-licensed-advisory-fsp-with-a-small-book',
         'country_code' => CountryCode::ZA,
         'category' => 'Fintech',
         'license_type' => 'FSP',
@@ -159,6 +167,7 @@ return [
     [
         'seller_email' => 'seller2@n5deal.test',
         'title' => 'Fully operational South African Category I FSP with nationwide advice permissions, an established compliance function, audited financials for five years, and a transferable key-individual arrangement suitable for an international buyer entering the market through an FSCA change of control',
+        'slug' => 'south-african-category-i-fsp-nationwide',
         'country_code' => CountryCode::ZA,
         'category' => 'Fintech',
         'license_type' => 'FSP',
@@ -178,6 +187,7 @@ return [
     [
         'seller_email' => 'seller3@n5deal.test',
         'title' => 'German BaFin-licensed payment institution',
+        'slug' => 'german-bafin-licensed-payment-institution',
         'country_code' => CountryCode::DE,
         'category' => 'Payment',
         'license_type' => 'EMI',
@@ -197,6 +207,7 @@ return [
     [
         'seller_email' => 'seller3@n5deal.test',
         'title' => 'Berlin neo-bank with a full banking licence',
+        'slug' => 'berlin-neo-bank-with-full-banking-licence',
         'country_code' => CountryCode::DE,
         'category' => 'Bank',
         'license_type' => 'Banking License',
@@ -216,6 +227,7 @@ return [
     [
         'seller_email' => 'seller3@n5deal.test',
         'title' => 'Dormant German ZAG permission',
+        'slug' => 'dormant-german-zag-permission',
         'country_code' => CountryCode::DE,
         'category' => 'Payment',
         'license_type' => 'EMI',
@@ -235,6 +247,7 @@ return [
     [
         'seller_email' => 'seller3@n5deal.test',
         'title' => 'Frankfurt open-banking gateway PI',
+        'slug' => 'frankfurt-open-banking-gateway-pi',
         'country_code' => CountryCode::DE,
         'category' => 'Fintech',
         'license_type' => 'EMI',
@@ -254,6 +267,7 @@ return [
     [
         'seller_email' => 'seller4@n5deal.test',
         'title' => 'UK FCA authorised EMI with e-money permissions',
+        'slug' => 'uk-fca-authorised-emi-with-e-money-permissions',
         'country_code' => CountryCode::GB,
         'category' => 'EMI',
         'license_type' => 'EMI',
@@ -273,6 +287,7 @@ return [
     [
         'seller_email' => 'seller4@n5deal.test',
         'title' => 'London EMI ready for UK programme managers',
+        'slug' => 'london-emi-ready-for-uk-programme-managers',
         'country_code' => CountryCode::GB,
         'category' => 'Payment',
         'license_type' => 'EMI',
@@ -292,6 +307,7 @@ return [
     [
         'seller_email' => 'seller4@n5deal.test',
         'title' => 'Dormant UK EMI authorisation',
+        'slug' => 'dormant-uk-emi-authorisation',
         'country_code' => CountryCode::GB,
         'category' => 'EMI',
         'license_type' => 'EMI',
@@ -311,6 +327,7 @@ return [
     [
         'seller_email' => 'seller4@n5deal.test',
         'title' => 'UK CASP registration for exchange services',
+        'slug' => 'uk-casp-registration-for-exchange-services',
         'country_code' => CountryCode::GB,
         'category' => 'Crypto',
         'license_type' => 'CASP',
@@ -330,6 +347,7 @@ return [
     [
         'seller_email' => 'seller5@n5deal.test',
         'title' => 'US MSB with FinCEN registration',
+        'slug' => 'us-msb-with-fincen-registration',
         'country_code' => CountryCode::US,
         'category' => 'Payment',
         'license_type' => 'FSP',
@@ -349,6 +367,7 @@ return [
     [
         'seller_email' => 'seller5@n5deal.test',
         'title' => 'Delaware fintech with money transmitter licences',
+        'slug' => 'delaware-fintech-with-money-transmitter-licences',
         'country_code' => CountryCode::US,
         'category' => 'Fintech',
         'license_type' => 'FSP',
@@ -368,6 +387,7 @@ return [
     [
         'seller_email' => 'seller5@n5deal.test',
         'title' => 'Hidden US crypto CASP listing',
+        'slug' => 'hidden-us-crypto-casp-listing',
         'country_code' => CountryCode::US,
         'category' => 'Crypto',
         'license_type' => 'CASP',

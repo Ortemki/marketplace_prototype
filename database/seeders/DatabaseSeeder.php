@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             DictionarySeeder::class,
             UserSeeder::class,
             AssetSeeder::class,
+            AssetPurchaseSeeder::class,
             MessageSeeder::class,
         ]);
     }
