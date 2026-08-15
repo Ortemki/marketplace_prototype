@@ -17,12 +17,12 @@
               <div class="text-[11px] font-medium tracking-wide text-white/80">M&amp;A Deals Platform</div>
             </div>
           </div>
-          <LanguageSwitcher variant="brand" class="hidden md:inline-flex" />
+          <LanguageSwitcher variant="brand" class="mr-2 mt-1 hidden md:grid" />
         </div>
 
         <div class="flex flex-1 flex-col items-center justify-center text-center">
           <Transition name="copy" mode="out-in">
-            <div v-if="!isLogin" key="register-copy" class="max-w-sm">
+            <div v-if="!isLogin" :key="`register-copy-${locale}`" class="max-w-sm">
               <h2 class="text-4xl font-extrabold tracking-tight text-white lg:text-5xl">{{ t.auth.panel.welcome_back }}</h2>
               <p class="mt-4 text-sm leading-relaxed text-white/85">
                 {{ t.auth.panel.welcome_back_sub }}
@@ -31,7 +31,7 @@
                 {{ t.common.log_in }}
               </button>
             </div>
-            <div v-else key="login-copy" class="max-w-sm">
+            <div v-else :key="`login-copy-${locale}`" class="max-w-sm">
               <h2 class="text-4xl font-extrabold tracking-tight text-white lg:text-5xl">{{ t.auth.panel.begin_together }}</h2>
               <p class="mt-4 text-sm leading-relaxed text-white/85">
                 {{ t.auth.panel.begin_together_sub }}
@@ -50,15 +50,23 @@
       :class="isLogin ? 'md:left-0' : 'md:left-1/2'"
     >
       <div
-        class="w-full max-w-[460px] rounded-[32px] bg-white p-8 shadow-[0_24px_80px_rgba(15,40,90,0.12)] md:p-10"
+        ref="formCard"
+        class="auth-form-card w-full max-w-[460px] rounded-[32px] bg-white p-8 shadow-[0_24px_80px_rgba(15,40,90,0.12)] md:p-10"
         :class="isLogin ? 'md:translate-x-6' : 'md:-translate-x-6'"
       >
         <div class="mb-4 flex justify-end md:hidden">
-          <LanguageSwitcher variant="light" />
+          <LanguageSwitcher variant="light" class="mr-1 mt-1" />
         </div>
-        <Transition name="copy" mode="out-in">
+        <Transition
+          name="copy"
+          mode="out-in"
+          @before-leave="beforeFormContentLeave"
+          @enter="enterFormContent"
+          @after-enter="afterFormContentEnter"
+        >
           <RegisterPanel
             v-if="!isLogin"
+            :key="`register-${locale}`"
             :form="registerForm"
             :step="step"
             :errors="errors"
@@ -69,6 +77,7 @@
           />
           <LoginPanel
             v-else
+            :key="`login-${locale}`"
             :form="loginForm"
             :errors="errors"
             :submitting="submitting"
@@ -98,7 +107,7 @@ import LanguageSwitcher from '../components/auth/LanguageSwitcher.vue';
 import RegisterPanel from '../components/auth/RegisterPanel.vue';
 import LoginPanel from '../components/auth/LoginPanel.vue';
 
-const { t } = useI18n();
+const { locale, t } = useI18n();
 
 const props = defineProps({
   initialMode: {
@@ -113,10 +122,10 @@ const isLogin = computed(() => mode.value === 'login');
 const step = ref(1);
 const submitting = ref(false);
 const errors = ref({});
+const formCard = ref(null);
 
 const registerForm = reactive({
   email: '',
-  terms: false,
   name: '',
   password: '',
   password_confirmation: '',
@@ -139,6 +148,34 @@ watch([t, isLogin], () => {
   document.title = `${isLogin.value ? t.value.auth.login.title : t.value.auth.register.title} — n5deal`;
 }, { immediate: true });
 
+function beforeFormContentLeave() {
+  if (!formCard.value) {
+    return;
+  }
+
+  formCard.value.style.height = `${formCard.value.offsetHeight}px`;
+  formCard.value.style.overflow = 'hidden';
+}
+
+function enterFormContent() {
+  if (!formCard.value) {
+    return;
+  }
+
+  requestAnimationFrame(() => {
+    formCard.value.style.height = `${formCard.value.scrollHeight}px`;
+  });
+}
+
+function afterFormContentEnter() {
+  if (!formCard.value) {
+    return;
+  }
+
+  formCard.value.style.height = 'auto';
+  formCard.value.style.overflow = '';
+}
+
 function firstError(field) {
   const messages = errors.value[field];
 
@@ -149,9 +186,9 @@ function applyApiErrors(error) {
   if (error.response?.status === 422 && error.response.data?.errors) {
     errors.value = error.response.data.errors;
 
-    if (firstError('email') || firstError('terms')) {
+    if (firstError('email')) {
       step.value = 1;
-    } else if (firstError('name') || firstError('password')) {
+    } else if (firstError('name') || firstError('password') || firstError('password_confirmation')) {
       step.value = 2;
     } else if (firstError('role_slug')) {
       step.value = 3;
@@ -185,6 +222,7 @@ async function submitRegister() {
       name: registerForm.name,
       email: registerForm.email,
       password: registerForm.password,
+      password_confirmation: registerForm.password_confirmation,
       role_slug: registerForm.role_slug,
     });
 
@@ -224,6 +262,10 @@ async function submitLogin() {
 
 .auth-form-pane {
   transition: left 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.auth-form-card {
+  transition: height 0.45s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .auth-blob {
@@ -279,7 +321,7 @@ async function submitLogin() {
 
 .copy-enter-active,
 .copy-leave-active {
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
 .copy-enter-from,

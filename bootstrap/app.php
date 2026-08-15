@@ -2,6 +2,8 @@
 declare(strict_types=1);
 
 use App\Exceptions\ApiExceptionRenderer;
+use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -37,6 +39,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->appendToGroup('web', SetLocale::class);
         $middleware->appendToGroup('api', SetLocale::class);
+
+        $middleware->alias([
+            'active' => EnsureUserIsActive::class,
+            'permission' => CheckPermission::class,
+        ]);
 
         $middleware->api(prepend: [
             EncryptCookies::class,

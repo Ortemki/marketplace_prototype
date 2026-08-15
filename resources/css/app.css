@@ -60,23 +60,3 @@
 .auth-primary-btn:disabled {
     cursor: not-allowed;
 }
-
-.auth-social-btn {
-    display: flex;
-    height: 3rem;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    border-radius: 1rem;
-    border: 1px solid color-mix(in srgb, var(--color-navy) 15%, transparent);
-    background: #fff;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: var(--color-navy);
-}
-
-.auth-social-btn:disabled {
-    cursor: not-allowed;
-    opacity: 0.55;
-}

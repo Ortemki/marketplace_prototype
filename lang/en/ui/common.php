@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 return [
-    'or' => 'or',
     'continue' => 'Continue',
     'log_in' => 'Log in',
     'sign_up' => 'Sign Up',

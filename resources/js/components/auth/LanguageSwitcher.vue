@@ -1,22 +1,28 @@
 <template>
-  <div
-    class="inline-flex rounded-full p-0.5 text-[11px] font-bold tracking-wide"
+  <button
+    type="button"
+    class="relative grid w-[104px] grid-cols-2 rounded-full p-1 text-[11px] font-bold tracking-wide"
     :class="variant === 'brand' ? 'border border-white/40' : 'border border-line bg-white'"
-    role="group"
-    aria-label="Language"
+    :aria-label="locale === 'en' ? 'Switch language to German' : 'Sprache auf Englisch wechseln'"
+    @click="toggleLocale"
   >
-    <button
+    <span
+      aria-hidden="true"
+      class="absolute inset-y-1 left-1 w-[calc(50%_-_4px)] rounded-full transition-transform duration-500 ease-in-out"
+      :class="[
+        locale === 'de' ? 'translate-x-full' : 'translate-x-0',
+        variant === 'brand' ? 'bg-white' : 'bg-navy',
+      ]"
+    />
+    <span
       v-for="code in locales"
       :key="code"
-      type="button"
-      class="rounded-full px-2.5 py-1 transition"
+      class="relative z-10 rounded-full px-2.5 py-1 transition-colors duration-500"
       :class="buttonClass(code)"
-      :aria-pressed="locale === code"
-      @click="setLocale(code)"
     >
       {{ code.toUpperCase() }}
-    </button>
-  </div>
+    </span>
+  </button>
 </template>
 
 <script setup>
@@ -32,17 +38,21 @@ const props = defineProps({
 const locales = ['en', 'de'];
 const { locale, setLocale } = useI18n();
 
+function toggleLocale() {
+  setLocale(locale.value === 'en' ? 'de' : 'en');
+}
+
 function buttonClass(code) {
   const isActive = locale.value === code;
 
   if (props.variant === 'brand') {
     return isActive
-      ? 'bg-white text-brand shadow-sm'
+      ? 'text-brand'
       : 'text-white/80 hover:text-white';
   }
 
   return isActive
-    ? 'bg-navy text-white shadow-sm'
+    ? 'text-white'
     : 'text-muted hover:text-navy';
 }
 </script>

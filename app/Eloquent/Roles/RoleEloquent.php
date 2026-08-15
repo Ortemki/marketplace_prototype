@@ -4,7 +4,9 @@ declare(strict_types=1);
 namespace App\Eloquent\Roles;
 
 use App\Enums\Roles\RoleType;
+use App\Exceptions\Domain\Roles\RoleNotFoundException;
 use App\Models\Roles\Role;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class RoleEloquent
 {
@@ -12,10 +14,17 @@ class RoleEloquent
         private readonly Role $model,
     ) {}
 
+    /**
+     * @throws RoleNotFoundException
+     */
     public function findBySlugOrFail(RoleType $slug): Role
     {
-        return $this->model->newQuery()
-            ->where('slug', $slug->value)
-            ->firstOrFail();
+        try {
+            return $this->model->newQuery()
+                ->where('slug', $slug->value)
+                ->firstOrFail();
+        } catch (ModelNotFoundException $exception) {
+            throw new RoleNotFoundException($slug, $exception);
+        }
     }
 }

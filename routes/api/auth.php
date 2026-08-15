@@ -11,7 +11,7 @@ Route::prefix('auth')->name('api.auth.')->group(function (): void {
     Route::post('register', RegisterController::class)->name('register');
     Route::post('login', LoginController::class)->name('login');
 
-    Route::middleware('auth')->group(function (): void {
+    Route::middleware(['auth', 'active'])->group(function (): void {
         Route::post('logout', LogoutController::class)->name('logout');
         Route::get('me', MeController::class)->name('me');
     });

@@ -3,16 +3,8 @@
     <h1 class="text-center text-[28px] font-extrabold tracking-tight text-navy">{{ t.auth.login.title }}</h1>
     <p class="mt-2 text-center text-sm text-muted">{{ t.auth.login.subtitle }}</p>
 
-    <SocialAuthButtons class="mt-6" />
-
-    <div class="my-5 flex items-center gap-3 text-xs text-muted">
-      <span class="h-px flex-1 bg-line" />
-      {{ t.common.or }}
-      <span class="h-px flex-1 bg-line" />
-    </div>
-
-    <form class="space-y-4" @submit.prevent="onSubmit">
-      <p v-if="formError" class="text-sm text-red-500">{{ formError }}</p>
+    <form class="mt-6 space-y-4" @submit.prevent="onSubmit">
+      <ValidationMessage :message="formError" variant="form" />
 
       <label class="block">
         <span class="mb-1.5 block text-sm font-medium text-navy/80">{{ t.common.email_address }}</span>
@@ -24,7 +16,7 @@
           class="auth-input"
           :class="{ 'border-red-400': fieldError('email') }"
         >
-        <span v-if="fieldError('email')" class="mt-1 block text-xs text-red-500">{{ fieldError('email') }}</span>
+        <ValidationMessage :message="fieldError('email')" />
       </label>
 
       <label class="block">
@@ -40,15 +32,14 @@
           >
           <LockIcon />
         </div>
-        <span v-if="fieldError('password')" class="mt-1 block text-xs text-red-500">{{ fieldError('password') }}</span>
+        <ValidationMessage :message="fieldError('password')" />
       </label>
 
-      <div class="flex items-center justify-between text-sm">
+      <div class="flex items-center text-sm">
         <label class="flex items-center gap-2 text-muted">
           <input v-model="form.remember" type="checkbox" class="h-4 w-4 rounded border-line text-brand">
           {{ t.auth.login.remember_me }}
         </label>
-        <a href="#" class="font-semibold text-navy hover:underline">{{ t.auth.login.forgot_password }}</a>
       </div>
 
       <button type="submit" class="auth-primary-btn" :disabled="!canSubmit || submitting">
@@ -61,8 +52,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from '../../i18n/locale';
-import SocialAuthButtons from './SocialAuthButtons.vue';
 import LockIcon from './LockIcon.vue';
+import ValidationMessage from './ValidationMessage.vue';
 
 const props = defineProps({
   form: {

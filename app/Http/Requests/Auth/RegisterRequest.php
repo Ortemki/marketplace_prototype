@@ -24,7 +24,8 @@ class RegisterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'string', Password::min(8)],
+            'password' => ['required', 'string', Password::min(4), 'confirmed'],
+            'password_confirmation' => ['required', 'string'],
             'role_slug' => ['required', Rule::enum(RoleType::class)->only([RoleType::Buyer, RoleType::Seller])],
         ];
     }

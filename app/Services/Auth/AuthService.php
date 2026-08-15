@@ -11,6 +11,8 @@ use App\Eloquent\Users\SellerProfileEloquent;
 use App\Eloquent\Users\UserEloquent;
 use App\Enums\Roles\RoleType;
 use App\Enums\Users\UserStatus;
+use App\Exceptions\Domain\Roles\RoleNotFoundException;
+use App\Exceptions\Domain\Users\AccountSuspendedException;
 use App\Models\Users\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Auth;
@@ -26,6 +28,10 @@ class AuthService
         private readonly SellerProfileEloquent $sellerProfileEloquent,
     ) {}
 
+    /**
+     * @throws RoleNotFoundException
+     * @throws ValidationException
+     */
     public function register(RegisterDTO $data): User
     {
         $user = DB::transaction(function () use ($data): User {
@@ -56,6 +62,11 @@ class AuthService
         return $this->userEloquent->loadAuthRelations($user);
     }
 
+    /**
+     * @throws AccountSuspendedException
+     * @throws AuthenticationException
+     * @throws ValidationException
+     */
     public function login(LoginDTO $data): User
     {
         if (! Auth::attempt([
@@ -67,9 +78,22 @@ class AuthService
             ]);
         }
 
+        $user = Auth::user();
+
+        if (! $user instanceof User) {
+            throw new AuthenticationException();
+        }
+
+        if ($user->status !== UserStatus::Active) {
+            Auth::logout();
+            session()->regenerate();
+
+            throw new AccountSuspendedException();
+        }
+
         session()->regenerate();
 
-        return $this->authenticatedUser();
+        return $this->userEloquent->loadAuthRelations($user);
     }
 
     public function logout(): void
@@ -79,11 +103,17 @@ class AuthService
         session()->regenerateToken();
     }
 
+    /**
+     * @throws AuthenticationException
+     */
     public function currentUser(): User
     {
         return $this->authenticatedUser();
     }
 
+    /**
+     * @throws AuthenticationException
+     */
     private function authenticatedUser(): User
     {
         $user = Auth::user();

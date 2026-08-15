@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Exceptions\Domain\ApiDomainException;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -34,7 +35,9 @@ class ApiExceptionRenderer
 
         $status = $this->status($e);
         $payload = [
-            'message' => $this->message($status),
+            'message' => $e instanceof ApiDomainException
+                ? $e->localizedMessage()
+                : $this->message($status),
         ];
 
         if ($status === 503 && config('app.debug')) {
@@ -51,6 +54,10 @@ class ApiExceptionRenderer
 
     private function status(Throwable $e): int
     {
+        if ($e instanceof ApiDomainException) {
+            return $e->status();
+        }
+
         if ($e instanceof AuthenticationException) {
             return 401;
         }

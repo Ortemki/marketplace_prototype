@@ -18,16 +18,8 @@
     <h1 class="text-center text-[28px] font-extrabold tracking-tight text-navy">{{ t.auth.register.title }}</h1>
     <p class="mt-2 text-center text-sm text-muted">{{ t.auth.register.subtitle }}</p>
 
-    <SocialAuthButtons class="mt-6" />
-
-    <div class="my-5 flex items-center gap-3 text-xs text-muted">
-      <span class="h-px flex-1 bg-line" />
-      {{ t.common.or }}
-      <span class="h-px flex-1 bg-line" />
-    </div>
-
-    <form class="space-y-4" @submit.prevent="onSubmit">
-      <p v-if="formError" class="text-sm text-red-500">{{ formError }}</p>
+    <form class="mt-6 space-y-4" @submit.prevent="onSubmit">
+      <ValidationMessage :message="formError" variant="form" />
 
       <template v-if="step === 1">
         <label class="block">
@@ -40,18 +32,9 @@
             class="auth-input"
             :class="{ 'border-red-400': fieldError('email') }"
           >
-          <span v-if="fieldError('email')" class="mt-1 block text-xs text-red-500">{{ fieldError('email') }}</span>
+          <ValidationMessage :message="fieldError('email')" />
         </label>
 
-        <label class="flex items-start gap-2 text-sm text-muted">
-          <input v-model="form.terms" type="checkbox" class="mt-0.5 h-4 w-4 rounded border-line text-brand">
-          <span>
-            {{ t.auth.register.agree_before }}
-            <a href="#" class="font-medium text-brand hover:underline">{{ t.auth.register.terms }}</a>
-            {{ t.auth.register.agree_and }}
-            <a href="#" class="font-medium text-brand hover:underline">{{ t.auth.register.privacy }}</a>{{ t.auth.register.agree_after }}
-          </span>
-        </label>
       </template>
 
       <template v-else-if="step === 2">
@@ -65,7 +48,7 @@
             class="auth-input"
             :class="{ 'border-red-400': fieldError('name') }"
           >
-          <span v-if="fieldError('name')" class="mt-1 block text-xs text-red-500">{{ fieldError('name') }}</span>
+          <ValidationMessage :message="fieldError('name')" />
         </label>
 
         <label class="block">
@@ -81,7 +64,7 @@
             >
             <LockIcon />
           </div>
-          <span v-if="fieldError('password')" class="mt-1 block text-xs text-red-500">{{ fieldError('password') }}</span>
+          <ValidationMessage :message="fieldError('password')" />
         </label>
 
         <label class="block">
@@ -97,7 +80,7 @@
             >
             <LockIcon />
           </div>
-          <span v-if="confirmationError" class="mt-1 block text-xs text-red-500">{{ confirmationError }}</span>
+          <ValidationMessage :message="confirmationError" />
         </label>
       </template>
 
@@ -118,7 +101,7 @@
             <div class="mt-1 text-xs leading-snug text-muted">{{ role.hint }}</div>
           </button>
         </div>
-        <span v-if="fieldError('role_slug')" class="block text-xs text-red-500">{{ fieldError('role_slug') }}</span>
+        <ValidationMessage :message="fieldError('role_slug')" />
       </template>
 
       <div class="flex gap-3 pt-2">
@@ -133,7 +116,7 @@
         <button
           type="submit"
           class="auth-primary-btn"
-          :disabled="!canContinue || submitting"
+          :disabled="submitting"
         >
           {{ step === 3 ? (submitting ? t.auth.register.creating : t.auth.register.submit) : t.common.continue }}
           <span v-if="step < 3" class="ml-1">›</span>
@@ -144,10 +127,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { useI18n } from '../../i18n/locale';
-import SocialAuthButtons from './SocialAuthButtons.vue';
 import LockIcon from './LockIcon.vue';
+import ValidationMessage from './ValidationMessage.vue';
 
 const props = defineProps({
   form: {
@@ -171,6 +154,7 @@ const props = defineProps({
 const emit = defineEmits(['continue', 'back', 'submit']);
 
 const { t } = useI18n();
+const showValidation = ref(false);
 
 const roles = computed(() => [
   { slug: 'buyer', label: t.value.roles.buyer.label, hint: t.value.roles.buyer.hint },
@@ -179,26 +163,53 @@ const roles = computed(() => [
 
 const emailValid = computed(() => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(props.form.email));
 const passwordsMatch = computed(() => props.form.password === props.form.password_confirmation);
-const confirmationError = computed(() => {
-  if (!props.form.password_confirmation) {
-    return '';
-  }
-
-  return passwordsMatch.value ? '' : t.value.auth.register.passwords_mismatch;
-});
 
 const canContinue = computed(() => {
   if (props.step === 1) {
-    return emailValid.value && props.form.terms;
+    return emailValid.value;
   }
 
   if (props.step === 2) {
     return props.form.name.length > 1
-      && props.form.password.length >= 8
+      && props.form.password.length >= 4
       && passwordsMatch.value;
   }
 
   return props.form.role_slug === 'buyer' || props.form.role_slug === 'seller';
+});
+
+const clientErrors = computed(() => {
+  if (!showValidation.value) {
+    return {};
+  }
+
+  if (props.step === 1) {
+    return {
+      email: emailValid.value ? '' : t.value.auth.register.valid_email_required,
+    };
+  }
+
+  if (props.step === 2) {
+    return {
+      name: props.form.name.length > 1 ? '' : t.value.auth.register.name_required,
+      password: props.form.password.length >= 4 ? '' : t.value.auth.register.password_min,
+      password_confirmation: !props.form.password_confirmation
+        ? t.value.auth.register.password_confirmation_required
+        : (passwordsMatch.value ? '' : t.value.auth.register.passwords_mismatch),
+    };
+  }
+
+  return {
+    role_slug: props.form.role_slug === 'buyer' || props.form.role_slug === 'seller'
+      ? ''
+      : t.value.auth.register.role_required,
+  };
+});
+
+const confirmationError = computed(() => fieldError('password_confirmation'));
+
+watch(() => props.step, () => {
+  showValidation.value = false;
 });
 
 const formError = computed(() => {
@@ -210,7 +221,11 @@ const formError = computed(() => {
 function fieldError(field) {
   const messages = props.errors[field];
 
-  return Array.isArray(messages) ? messages[0] : '';
+  if (Array.isArray(messages) && messages[0]) {
+    return messages[0];
+  }
+
+  return clientErrors.value[field] || '';
 }
 
 function stepClass(n) {
@@ -226,9 +241,17 @@ function stepClass(n) {
 }
 
 function onSubmit() {
-  if (!canContinue.value || props.submitting) {
+  if (props.submitting) {
     return;
   }
+
+  if (!canContinue.value) {
+    showValidation.value = true;
+
+    return;
+  }
+
+  showValidation.value = false;
 
   if (props.step < 3) {
     emit('continue');

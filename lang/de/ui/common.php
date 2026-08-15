@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 return [
-    'or' => 'oder',
     'continue' => 'Weiter',
     'log_in' => 'Anmelden',
     'sign_up' => 'Registrieren',
