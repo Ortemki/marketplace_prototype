@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             AssetSeeder::class,
             AssetPurchaseSeeder::class,
             MessageSeeder::class,
+            DemoConversationSeeder::class,
         ]);
     }
 }

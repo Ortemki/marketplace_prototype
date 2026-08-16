@@ -9,8 +9,8 @@ return [
         'email' => 'seller@mail.com',
         'status' => UserStatus::Active,
         'profile' => [
-            'company_name' => 'Demo Seller Ltd',
-            'description' => 'Default seller account for testing asset listings and buyer outreach.',
+            'company_name' => 'N5Deal Demo Capital GmbH',
+            'description' => 'Primary demo seller account with a diversified portfolio of regulated financial assets across the EU, UK, US and South Africa. Use this account to review asset publishing, buyer outreach, and long-form listing management. All listings include realistic regulatory context, pricing bands and operational detail suitable for M&A due diligence walkthroughs.',
         ],
     ],
     [

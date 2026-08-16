@@ -1,58 +1,196 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# N5Deal Marketplace Prototype
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A marketplace prototype for M&A opportunities and financial assets.
 
-## About Laravel
+**Stack:** Laravel 13, Vue 3, SQLite, Tailwind CSS, Docker.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Getting Started
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Requirements:** [Docker](https://docs.docker.com/get-docker/) and [Docker Compose](https://docs.docker.com/compose/install/).
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the repository
 
 ```bash
-composer require laravel/boost --dev
+# Clone the project from GitHub
+git clone https://github.com/Ortemki/marketplace_prototype.git
 
-php artisan boost:install
+# Enter the project directory
+cd marketplace_prototype
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Environment setup
 
-## Contributing
+```bash
+# Create a local .env file from the example
+cp .env.example .env
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# Create the SQLite database file (if it does not exist yet)
+touch database/database.sqlite
+```
 
-## Code of Conduct
+Make sure your `.env` contains:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```env
+APP_URL=http://localhost:8085
+DB_CONNECTION=sqlite
+```
 
-## Security Vulnerabilities
+### 3. Start the Docker container
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# Build the image and start the container in the background
+docker compose up -d --build
+```
 
-## License
+The app will be available at **http://localhost:8085**.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### 4. Install dependencies and initialize the app
+
+All commands below run **inside the container**:
+
+```bash
+# PHP dependencies (Laravel, PHPUnit, etc.)
+docker exec n5deal-app composer install
+
+# JS dependencies (Vue, Vite, Tailwind)
+docker exec n5deal-app npm install
+
+# Generate APP_KEY for session encryption
+docker exec n5deal-app php artisan key:generate
+
+# Create database tables and seed demo data
+docker exec n5deal-app php artisan migrate --seed
+
+# Build the frontend for use without the Vite dev server
+docker exec n5deal-app npm run build
+```
+
+### 5. Verify
+
+Open in your browser: **http://localhost:8085**
+
+Demo accounts (password for all: `1111`):
+
+| Role | Email |
+|------|-------|
+| Platform Manager | `manager@mail.com` |
+| Seller | `seller@mail.com` |
+| Buyer | `buyer@mail.com` |
+
+---
+
+## Core Functionality
+
+The project implements three roles, each with its own UI and access permissions.
+
+### Buyer
+
+- **Profile** — edit bio, investment interests (categories), and budgets in multiple currencies.
+- **Asset catalog** — browse available listings with pagination.
+- **Search and filters** — by title, country, category, status, currency, and price range.
+- **Asset page** — detailed listing information.
+- **Recommendations** — asset suggestions based on the buyer profile categories.
+- **Contact seller** — send a message about a specific asset.
+- **Purchase asset** — simulated transaction with buyer balance validation.
+- **Messages** — inbox with conversations grouped by asset and participant.
+
+**Routes:** `/buyer`, `/buyer/profile`, `/buyer/assets/{slug}`, `/buyer/recommendations`, `/buyer/messages`
+
+### Seller
+
+- **Profile** — edit company name and description.
+- **Publish asset** — create a new listing via a form.
+- **Own assets** — view published listings.
+- **Buyer directory** — browse buyer profiles.
+- **Search and filter buyers** — by name and interest categories.
+- **Contact buyer** — send a message to a buyer.
+- **Messages** — inbox with conversations about assets.
+
+**Routes:** `/seller`, `/seller/buyers`, `/seller/messages`
+
+### Platform Manager
+
+- **Platform overview** — manager home page.
+- **Users** — view buyers and sellers in a list and on detail pages.
+- **Search and filter users** — by name, role, and status.
+- **User moderation** — suspend and activate participants.
+- **Assets** — view all listings, including hidden ones.
+- **Search and filter assets** — by title, seller, category, visibility status, and more.
+- **Asset moderation** — hide listings or restore them to the catalog.
+
+**Routes:** `/manager`, `/manager/users`, `/manager/users/{id}`, `/manager/assets`
+
+### General
+
+- **Registration and login** — buyers and sellers register themselves; the manager account is created via seeder.
+- **Role-based authorization** — custom RBAC (1 user = 1 role, permission checks).
+- **State persistence** — data stored in SQLite; session survives page refresh.
+- **Localization** — UI available in English and German (EN / DE).
+
+---
+
+## About the Implementation
+
+Building this prototype took **approximately 9 hours**:
+
+- **~2 hours** — architecture planning, database design, and core user flows.
+- **~7 hours** — backend/API, UI components, seeders, and feature tests.
+
+Within the time constraints of the assignment, I tried to apply approaches I typically use in production projects, while keeping the prototype appropriately simple.
+
+### Architectural decisions included
+
+- **RBAC via permissions** — feature access is checked by permission slugs, not directly by role.
+- **Route separation** — dedicated files for auth, buyer, seller, and manager (`routes/api/v1/roles/...`) to make the API easier to extend.
+- **Dependency Injection** — controllers receive services and query classes via the constructor, without direct queries in the controller layer.
+- **Partial DDD approach** — Form Request → DTO → Eloquent Service → API Resource; business logic is not concentrated in controllers.
+- **Normalized data model** — separate lookup tables, pivot tables, money stored in minor units (cents).
+- **Thin controllers + typed code** — `declare(strict_types=1)`, dedicated request/resource classes.
+- **MPA + Vue islands** — Laravel serves pages; Vue handles interactive parts without full SPA overhead.
+- **Feature tests** — core auth, permission, and role-based CRUD scenarios are covered.
+- **Localization and edge cases** — EN/DE, suspended users, hidden/unvalidated assets, balance checks on purchase.
+
+### Prototype vs production context
+
+This repository is a **focused test assignment**: the goal was to deliver a working product, thoughtful technical decisions, and the ability to ship functionality quickly.
+
+In commercial projects, I typically work **more deeply and thoroughly**, with emphasis on:
+
+- **Maintainable architecture** — clear layers, consistent patterns, predictable code structure;
+- **Detailed implementation** — full coverage of business rules, edge cases, and error scenarios;
+- **Quality testing** — unit/feature/integration tests, CI, regression checks before release;
+- **Production-ready delivery** — code review, monitoring, deploy pipeline, team documentation.
+
+Here, I deliberately **focused on the product essentials** — three roles, key user flows, and a technical foundation that can be extended further. This is a condensed version of my approach, not the upper limit of how I build systems in real-world projects.
+
+---
+
+### Useful commands
+
+```bash
+# Stop the container
+docker compose down
+
+# Restart the container
+docker compose restart
+
+# View logs
+docker compose logs -f
+
+# Run tests
+docker exec n5deal-app php artisan test
+
+# Recreate the database and demo data from scratch
+docker exec n5deal-app php artisan migrate:fresh --seed
+```
+
+### Frontend development (optional)
+
+If you need hot reload while working on Vue components:
+
+```bash
+# In a second terminal — Vite dev server (port 5173)
+docker exec -it n5deal-app npm run dev
+```

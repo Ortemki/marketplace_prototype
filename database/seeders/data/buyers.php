@@ -9,11 +9,12 @@ return [
         'email' => 'buyer@mail.com',
         'status' => UserStatus::Active,
         'profile' => [
-            'bio' => 'Default buyer account for exploring listings, profile settings, and asset purchases.',
-            'categories' => ['EMI', 'Payment', 'Fintech'],
+            'bio' => 'Primary demo buyer account representing a mid-market private equity group focused on acquiring regulated payment institutions, EMIs, CASPs and small banks across Europe, the UK and selected US corridors. The mandate covers bolt-on acquisitions from EUR 1m to EUR 150m, with particular interest in assets that already have SEPA access, safeguarding arrangements, and a credible change-of-control path with the relevant supervisor. Use this account to explore profile management, recommendations, purchases, and extended seller conversations.',
+            'categories' => ['EMI', 'Payment', 'Fintech', 'Bank', 'Crypto'],
             'budgets' => [
-                ['currency' => 'EUR', 'min_budget_cents' => 1_000_000_00, 'max_budget_cents' => 100_000_000_00, 'balance_cents' => 50_000_000_00],
-                ['currency' => 'USD', 'min_budget_cents' => 500_000_00, 'max_budget_cents' => 50_000_000_00, 'balance_cents' => 10_000_000_00],
+                ['currency' => 'EUR', 'min_budget_cents' => 1_000_000_00, 'max_budget_cents' => 150_000_000_00, 'balance_cents' => 85_000_000_00],
+                ['currency' => 'USD', 'min_budget_cents' => 1_500_000_00, 'max_budget_cents' => 120_000_000_00, 'balance_cents' => 45_000_000_00],
+                ['currency' => 'GBP', 'min_budget_cents' => 800_000_00, 'max_budget_cents' => 80_000_000_00, 'balance_cents' => 22_000_000_00],
             ],
         ],
     ],
@@ -90,6 +91,30 @@ return [
             'categories' => ['Payment'],
             'budgets' => [
                 ['currency' => 'EUR', 'min_budget_cents' => 5_000_00, 'max_budget_cents' => 25_000_00, 'balance_cents' => 10_000_00],
+            ],
+        ],
+    ],
+    [
+        'name' => 'Elena Kowalski',
+        'email' => 'buyer6@n5deal.test',
+        'status' => UserStatus::Active,
+        'profile' => [
+            'bio' => 'Polish corporate treasury team seeking payment institution licences for cross-border B2B collections in the EU.',
+            'categories' => ['Payment', 'EMI'],
+            'budgets' => [
+                ['currency' => 'EUR', 'min_budget_cents' => 800_000_00, 'max_budget_cents' => 12_000_000_00, 'balance_cents' => 5_000_000_00],
+            ],
+        ],
+    ],
+    [
+        'name' => 'James Whitfield',
+        'email' => 'buyer7@n5deal.test',
+        'status' => UserStatus::Active,
+        'profile' => [
+            'bio' => 'UK-based search fund targeting FCA-regulated EMIs with under EUR 10m in e-money balances and a clean compliance history.',
+            'categories' => ['EMI', 'Payment'],
+            'budgets' => [
+                ['currency' => 'GBP', 'min_budget_cents' => 600_000_00, 'max_budget_cents' => 8_000_000_00, 'balance_cents' => 3_500_000_00],
             ],
         ],
     ],

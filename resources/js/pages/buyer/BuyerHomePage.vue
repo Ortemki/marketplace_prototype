@@ -265,6 +265,7 @@ function submitSearch() {
 }
 
 function goToPage(page) {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
   pagination.current_page = page;
   fetchAssets(page);
 }
