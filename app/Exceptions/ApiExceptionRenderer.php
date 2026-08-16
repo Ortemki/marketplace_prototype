@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Exceptions;
 
 use App\Exceptions\Domain\ApiDomainException;
+use App\Exceptions\Domain\Users\AccountSuspendedException;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -39,6 +40,10 @@ class ApiExceptionRenderer
                 ? $e->localizedMessage()
                 : $this->message($status),
         ];
+
+        if ($e instanceof AccountSuspendedException) {
+            $payload['code'] = 'account_suspended';
+        }
 
         if ($status === 503 && config('app.debug')) {
             $payload['debug'] = $this->debugPayload($e);

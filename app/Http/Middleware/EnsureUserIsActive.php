@@ -33,7 +33,11 @@ class EnsureUserIsActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            throw new AccountSuspendedException();
+            if ($request->is('api/*') || $request->expectsJson()) {
+                throw new AccountSuspendedException();
+            }
+
+            return redirect()->route('account.suspended');
         }
 
         return $next($request);

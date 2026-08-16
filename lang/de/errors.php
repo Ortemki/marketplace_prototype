@@ -13,7 +13,9 @@ return [
     'entities' => [
         'role_not_found' => 'Die Rolle „:role“ ist im Projekt nicht konfiguriert.',
         'buyer_profile_not_found' => 'Ihr Käuferprofil konnte nicht gefunden werden.',
+        'seller_profile_not_found' => 'Ihr Verkäuferprofil konnte nicht gefunden werden.',
         'asset_not_found' => 'Dieses Asset konnte nicht gefunden werden oder ist nicht mehr verfügbar.',
+        'user_not_found' => 'Dieser Benutzer konnte nicht gefunden werden.',
         'conversation_not_found' => 'Diese Unterhaltung konnte nicht gefunden werden.',
     ],
     'buyer' => [

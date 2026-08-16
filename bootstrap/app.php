@@ -2,7 +2,9 @@
 declare(strict_types=1);
 
 use App\Exceptions\ApiExceptionRenderer;
+use App\Exceptions\Domain\Users\AccountSuspendedException;
 use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -44,6 +46,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'permission' => CheckPermission::class,
+            'role' => EnsureUserHasRole::class,
         ]);
 
         $middleware->api(prepend: [
@@ -58,7 +61,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(function (Throwable $e, Request $request) {
+        $exceptions->render(function (\Throwable $e, Request $request) {
+            if ($e instanceof AccountSuspendedException && ! $request->is('api/*') && ! $request->expectsJson()) {
+                return redirect()->route('account.suspended');
+            }
+
             return app(ApiExceptionRenderer::class)->render($e, $request);
         });
     })->create();

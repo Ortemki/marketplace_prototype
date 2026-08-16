@@ -6,6 +6,10 @@ namespace App\Eloquent\Messages;
 use App\DTOs\Buyer\BuyerConversationDTO;
 use App\DTOs\Buyer\BuyerConversationThreadDTO;
 use App\DTOs\Buyer\SendBuyerMessageDTO;
+use App\DTOs\Seller\SellerConversationDTO;
+use App\DTOs\Seller\SellerConversationThreadDTO;
+use App\DTOs\Seller\SendSellerMessageDTO;
+use App\Enums\Roles\RoleType;
 use App\Enums\Users\UserStatus;
 use App\Exceptions\Domain\Assets\AssetNotFoundException;
 use App\Exceptions\Domain\Messages\ConversationNotFoundException;
@@ -148,6 +152,143 @@ class MessageEloquent
         ]);
     }
 
+    /**
+     * @return Collection<int, SellerConversationDTO>
+     */
+    public function conversationsForSeller(User $seller): Collection
+    {
+        $sellerId = $seller->id;
+
+        $latestIds = $this->sellerParticipantQuery($seller)
+            ->selectRaw('MAX(id) as id')
+            ->groupByRaw(
+                'CASE WHEN sender_id = '.(int) $sellerId.' THEN receiver_id ELSE sender_id END, COALESCE(asset_id, 0)',
+            )
+            ->pluck('id');
+
+        if ($latestIds->isEmpty()) {
+            return collect();
+        }
+
+        return $this->model->newQuery()
+            ->whereIn('id', $latestIds)
+            ->with([
+                'asset:id,slug,title',
+                'sender:id,name',
+                'receiver:id,name',
+            ])
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(function (Message $latest) use ($seller): SellerConversationDTO {
+                $buyer = $this->sellerCounterparty($seller, $latest);
+
+                return new SellerConversationDTO(
+                    buyerId: $buyer->id,
+                    buyerName: $buyer->name,
+                    assetId: $latest->asset_id,
+                    assetSlug: $latest->asset?->slug,
+                    assetTitle: $latest->asset?->title,
+                    lastMessagePreview: Str::limit(trim($latest->content), self::PREVIEW_LENGTH),
+                    lastMessageAt: $latest->created_at->toIso8601String(),
+                    lastMessageIsMine: $latest->sender_id === $seller->id,
+                );
+            })
+            ->values();
+    }
+
+    /**
+     * @throws ConversationNotFoundException
+     */
+    public function threadForSeller(
+        User $seller,
+        int $buyerId,
+        int $assetRouteKey,
+        ?int $beforeId = null,
+        int $limit = 50,
+    ): SellerConversationThreadDTO {
+        $assetId = $this->resolveAssetIdFromRouteKey($assetRouteKey);
+
+        if (! $this->sellerParticipatesInConversation($seller, $buyerId, $assetId)) {
+            throw new ConversationNotFoundException();
+        }
+
+        $query = $this->sellerThreadQuery($seller, $buyerId, $assetId)
+            ->with([
+                'sender:id,name',
+                'sender.sellerProfile:id,user_id,company_name',
+            ]);
+
+        if ($beforeId !== null) {
+            $query->where('id', '<', $beforeId);
+        }
+
+        $messages = $query
+            ->orderByDesc('id')
+            ->limit($limit + 1)
+            ->get();
+
+        $hasMore = $messages->count() > $limit;
+
+        if ($hasMore) {
+            $messages = $messages->take($limit);
+        }
+
+        $ordered = $messages->sortBy('id')->values();
+        $nextCursor = $hasMore ? $ordered->first()?->id : null;
+
+        return new SellerConversationThreadDTO(
+            messages: $ordered,
+            hasMore: $hasMore,
+            nextCursor: $nextCursor,
+        );
+    }
+
+    /**
+     * @throws RecipientUnavailableException
+     * @throws AssetNotFoundException
+     */
+    public function sendFromSeller(User $seller, SendSellerMessageDTO $data): Message
+    {
+        $buyer = User::query()
+            ->join('roles', 'roles.id', '=', 'users.role_id')
+            ->where('users.id', $data->buyerId)
+            ->where('users.status', UserStatus::Active)
+            ->where('roles.slug', RoleType::Buyer->value)
+            ->select('users.*')
+            ->first();
+
+        if ($buyer === null) {
+            throw new RecipientUnavailableException();
+        }
+
+        $assetId = null;
+
+        if ($data->assetId !== null) {
+            /** @var Asset|null $asset */
+            $asset = Asset::query()
+                ->whereKey($data->assetId)
+                ->where('seller_id', $seller->id)
+                ->first();
+
+            if ($asset === null) {
+                throw new AssetNotFoundException();
+            }
+
+            $assetId = $asset->id;
+        }
+
+        return $this->model->newQuery()->create([
+            'sender_id' => $seller->id,
+            'receiver_id' => $buyer->id,
+            'asset_id' => $assetId,
+            'content' => $data->content,
+        ])->load([
+            'sender:id,name',
+            'sender.sellerProfile:id,user_id,company_name',
+        ]);
+    }
+
     private function buyerParticipatesInConversation(User $buyer, int $sellerId, int $assetId): bool
     {
         return $this->threadQuery($buyer, $sellerId, $assetId)->exists();
@@ -204,5 +345,66 @@ class MessageEloquent
         }
 
         return $message->sender;
+    }
+
+    private function sellerParticipatesInConversation(User $seller, int $buyerId, ?int $assetId): bool
+    {
+        return $this->sellerThreadQuery($seller, $buyerId, $assetId)->exists();
+    }
+
+    /**
+     * @return Builder<Message>
+     */
+    private function sellerParticipantQuery(User $seller): Builder
+    {
+        return $this->model->newQuery()
+            ->where(function (Builder $query) use ($seller): void {
+                $query
+                    ->where('sender_id', $seller->id)
+                    ->orWhere('receiver_id', $seller->id);
+            });
+    }
+
+    /**
+     * @return Builder<Message>
+     */
+    private function sellerThreadQuery(User $seller, int $buyerId, ?int $assetId): Builder
+    {
+        $query = $this->model->newQuery()
+            ->where(function (Builder $query) use ($seller, $buyerId): void {
+                $query
+                    ->where(function (Builder $inner) use ($seller, $buyerId): void {
+                        $inner
+                            ->where('sender_id', $seller->id)
+                            ->where('receiver_id', $buyerId);
+                    })
+                    ->orWhere(function (Builder $inner) use ($seller, $buyerId): void {
+                        $inner
+                            ->where('sender_id', $buyerId)
+                            ->where('receiver_id', $seller->id);
+                    });
+            });
+
+        if ($assetId === null) {
+            $query->whereNull('asset_id');
+        } else {
+            $query->where('asset_id', $assetId);
+        }
+
+        return $query;
+    }
+
+    private function sellerCounterparty(User $seller, Message $message): User
+    {
+        if ($message->sender_id === $seller->id) {
+            return $message->receiver;
+        }
+
+        return $message->sender;
+    }
+
+    private function resolveAssetIdFromRouteKey(int $assetRouteKey): ?int
+    {
+        return $assetRouteKey === 0 ? null : $assetRouteKey;
     }
 }

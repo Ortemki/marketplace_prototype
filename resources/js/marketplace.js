@@ -7,6 +7,13 @@ import BuyerHomePage from './pages/buyer/BuyerHomePage.vue';
 import BuyerMessagesPage from './pages/buyer/BuyerMessagesPage.vue';
 import BuyerProfilePage from './pages/buyer/BuyerProfilePage.vue';
 import BuyerRecommendationsPage from './pages/buyer/BuyerRecommendationsPage.vue';
+import SellerHomePage from './pages/seller/SellerHomePage.vue';
+import SellerBuyersPage from './pages/seller/SellerBuyersPage.vue';
+import SellerMessagesPage from './pages/seller/SellerMessagesPage.vue';
+import ManagerHomePage from './pages/manager/ManagerHomePage.vue';
+import ManagerUsersPage from './pages/manager/ManagerUsersPage.vue';
+import ManagerUserDetailPage from './pages/manager/ManagerUserDetailPage.vue';
+import ManagerAssetsPage from './pages/manager/ManagerAssetsPage.vue';
 
 initI18n(window.__I18N__);
 
@@ -20,6 +27,13 @@ const pageComponents = {
   'buyer-asset': BuyerAssetDetailPage,
   'buyer-messages': BuyerMessagesPage,
   'buyer-recommendations': BuyerRecommendationsPage,
+  'seller-home': SellerHomePage,
+  'seller-buyers': SellerBuyersPage,
+  'seller-messages': SellerMessagesPage,
+  'manager-home': ManagerHomePage,
+  'manager-users': ManagerUsersPage,
+  'manager-user': ManagerUserDetailPage,
+  'manager-assets': ManagerAssetsPage,
 };
 
 if (el) {
@@ -27,7 +41,11 @@ if (el) {
   const assetSlug = marketplace.assetSlug
     ?? window.location.pathname.split('/').filter(Boolean).pop()
     ?? '';
-  const props = page === 'buyer-asset' ? { assetSlug } : {};
+  const props = page === 'buyer-asset'
+    ? { assetSlug }
+    : page === 'manager-user'
+      ? { userId: marketplace.userId }
+      : {};
 
   createApp(LocaleRoot, {
     pageComponent: component,

@@ -13,6 +13,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/auth.js',
                 'resources/js/marketplace.js',
+                'resources/js/suspended.js',
             ],
             refresh: true,
         }),

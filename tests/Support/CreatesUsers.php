@@ -44,6 +44,15 @@ trait CreatesUsers
         $user->unsetRelation('role');
     }
 
+    protected function revokePermission(User $user, string $permissionSlug): void
+    {
+        $this->seedRoles();
+
+        $permission = Permission::query()->where('slug', $permissionSlug)->firstOrFail();
+        $user->role->permissions()->detach($permission->id);
+        $user->unsetRelation('role');
+    }
+
     /**
      * @param array<string, mixed> $overrides
      */

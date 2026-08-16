@@ -1,8 +1,8 @@
 <template>
   <div class="relative min-h-screen overflow-hidden bg-white font-sans">
     <aside
-      class="auth-brand absolute inset-y-0 hidden w-1/2 md:block"
-      :class="isLogin ? 'left-1/2' : 'left-0'"
+      class="auth-brand auth-slide-pane hidden md:block"
+      :class="{ 'auth-slide-pane--shifted': isLogin }"
     >
       <div class="auth-blob auth-blob-a" />
       <div class="auth-blob auth-blob-b" />
@@ -46,13 +46,13 @@
     </aside>
 
     <section
-      class="auth-form-pane relative z-20 flex min-h-screen w-full items-center justify-center px-4 py-10 md:absolute md:inset-y-0 md:w-1/2 md:px-8"
-      :class="isLogin ? 'md:left-0' : 'md:left-1/2'"
+      class="auth-form-pane auth-slide-pane relative flex min-h-screen w-full items-center justify-center px-4 py-10 md:px-8"
+      :class="{ 'auth-slide-pane--shifted': !isLogin }"
     >
       <div
         ref="formCard"
         class="auth-form-card w-full max-w-[460px] rounded-[32px] bg-white p-8 shadow-[0_24px_80px_rgba(15,40,90,0.12)] md:p-10"
-        :class="isLogin ? 'md:translate-x-6' : 'md:-translate-x-6'"
+        :class="isLogin ? 'auth-form-card--login' : 'auth-form-card--register'"
       >
         <div class="mb-4 flex justify-end md:hidden">
           <LanguageSwitcher variant="light" class="mr-1 mt-1" />
@@ -183,6 +183,12 @@ function firstError(field) {
 }
 
 function applyApiErrors(error) {
+  if (error.response?.status === 403 && error.response.data?.code === 'account_suspended') {
+    window.location.assign('/account-suspended');
+
+    return;
+  }
+
   if (error.response?.status === 422 && error.response.data?.errors) {
     errors.value = error.response.data.errors;
 

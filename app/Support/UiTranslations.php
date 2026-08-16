@@ -8,7 +8,7 @@ class UiTranslations
     /**
      * @var list<string>
      */
-    private const GROUPS = ['common', 'auth', 'roles', 'marketplace', 'buyer'];
+    private const GROUPS = ['common', 'auth', 'roles', 'marketplace', 'buyer', 'seller', 'manager'];
 
     /**
      * @return array{locale: string, messages: array<string, array<string, mixed>>}

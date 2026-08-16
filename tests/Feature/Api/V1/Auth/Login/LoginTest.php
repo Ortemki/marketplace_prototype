@@ -105,6 +105,7 @@ class LoginTest extends TestCase
             ->assertStatus(HttpResponse::HTTP_FORBIDDEN)
             ->assertExactJson([
                 'message' => 'Your account has been suspended. Please contact platform support.',
+                'code' => 'account_suspended',
             ]);
 
         $this->assertGuest();

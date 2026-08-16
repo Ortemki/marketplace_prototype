@@ -2,6 +2,37 @@
     background: linear-gradient(145deg, #0b1b4a 0%, #16357a 45%, #2f6bff 100%);
 }
 
+@media (min-width: 768px) {
+    .auth-slide-pane {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 50%;
+        transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+        will-change: transform;
+    }
+
+    .auth-slide-pane--shifted {
+        transform: translateX(100%);
+    }
+
+    .auth-brand {
+        z-index: 10;
+    }
+
+    .auth-form-pane {
+        z-index: 20;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-slide-pane,
+    .auth-form-card {
+        transition: none;
+    }
+}
+
 .auth-blob {
     position: absolute;
     border-radius: 9999px;
@@ -96,8 +127,28 @@
     transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
+.copy-enter-active {
+    transition-delay: 0.2s;
+}
+
+.copy-leave-active {
+    transition-delay: 0s;
+}
+
 .copy-enter-from,
 .copy-leave-to {
     opacity: 0;
     transform: translateY(8px);
+}
+
+.auth-form-card {
+    transition: transform 0.65s cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.auth-form-card--login {
+    transform: translateX(1.5rem);
+}
+
+.auth-form-card--register {
+    transform: translateX(-1.5rem);
 }

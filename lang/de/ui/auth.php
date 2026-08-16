@@ -29,4 +29,10 @@ return [
         'remember_me' => '30 Tage angemeldet bleiben',
         'signing_in' => 'Anmeldung…',
     ],
+    'suspended' => [
+        'title' => 'Konto gesperrt',
+        'message' => 'Ihr Konto wurde von einem Plattform-Manager gesperrt. Sie können nicht mehr auf Käufer- oder Verkäuferfunktionen zugreifen.',
+        'hint' => 'Wenn Sie glauben, dass dies ein Fehler ist, wenden Sie sich bitte an den Plattform-Support.',
+        'back_to_login' => 'Zurück zur Anmeldung',
+    ],
 ];

@@ -29,4 +29,10 @@ return [
         'remember_me' => 'Remember me for 30 days',
         'signing_in' => 'Signing in…',
     ],
+    'suspended' => [
+        'title' => 'Account suspended',
+        'message' => 'Your account has been suspended by a platform manager. You can no longer access buyer or seller features.',
+        'hint' => 'If you believe this is a mistake, please contact platform support.',
+        'back_to_login' => 'Back to login',
+    ],
 ];

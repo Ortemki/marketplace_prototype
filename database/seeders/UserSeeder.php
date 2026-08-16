@@ -13,7 +13,7 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $password = 'password';
+        $password = '1111';
 
         foreach ($this->rows('managers') as $row) {
             User::query()->updateOrCreate(

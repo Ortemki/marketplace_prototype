@@ -12,3 +12,18 @@ const csrfToken = document.head.querySelector('meta[name="csrf-token"]');
 if (csrfToken) {
     axios.defaults.headers.common['X-CSRF-TOKEN'] = csrfToken.getAttribute('content');
 }
+
+axios.interceptors.response.use(
+    (response) => response,
+    (error) => {
+        if (
+            error.response?.status === 403
+            && error.response?.data?.code === 'account_suspended'
+            && !window.location.pathname.startsWith('/account-suspended')
+        ) {
+            window.location.assign('/account-suspended');
+        }
+
+        return Promise.reject(error);
+    },
+);

@@ -40,6 +40,7 @@ class RolePermissionSeeder extends Seeder
                 'assets.create',
                 'buyers.view',
                 'messages.send',
+                'profile.update',
             ],
             RoleType::Manager->value => array_keys($permissions),
         ];

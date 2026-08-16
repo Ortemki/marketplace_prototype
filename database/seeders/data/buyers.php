@@ -5,6 +5,19 @@ use App\Enums\Users\UserStatus;
 
 return [
     [
+        'name' => 'Demo Buyer',
+        'email' => 'buyer@mail.com',
+        'status' => UserStatus::Active,
+        'profile' => [
+            'bio' => 'Default buyer account for exploring listings, profile settings, and asset purchases.',
+            'categories' => ['EMI', 'Payment', 'Fintech'],
+            'budgets' => [
+                ['currency' => 'EUR', 'min_budget_cents' => 1_000_000_00, 'max_budget_cents' => 100_000_000_00, 'balance_cents' => 50_000_000_00],
+                ['currency' => 'USD', 'min_budget_cents' => 500_000_00, 'max_budget_cents' => 50_000_000_00, 'balance_cents' => 10_000_000_00],
+            ],
+        ],
+    ],
+    [
         'name' => 'Buyer',
         'email' => 'buyer@n5deal.test',
         'password' => 'buyer',

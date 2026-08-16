@@ -5,6 +5,15 @@ use App\Enums\Users\UserStatus;
 
 return [
     [
+        'name' => 'Demo Seller',
+        'email' => 'seller@mail.com',
+        'status' => UserStatus::Active,
+        'profile' => [
+            'company_name' => 'Demo Seller Ltd',
+            'description' => 'Default seller account for testing asset listings and buyer outreach.',
+        ],
+    ],
+    [
         'name' => 'Tomas Kazlauskas',
         'email' => 'seller1@n5deal.test',
         'status' => UserStatus::Active,

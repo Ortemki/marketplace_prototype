@@ -13,7 +13,7 @@ use App\Http\Controllers\Api\V1\Buyer\Profile\GetBuyerProfileController;
 use App\Http\Controllers\Api\V1\Buyer\Profile\UpdateBuyerProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('buyer')->name('api.v1.buyer.')->middleware(['auth', 'active'])->group(function (): void {
+Route::prefix('buyer')->name('api.v1.buyer.')->middleware(['auth', 'active', 'role:buyer'])->group(function (): void {
     Route::middleware('permission:assets.view')->group(function (): void {
         Route::get('assets', ListBuyerAssetsController::class)->name('assets.index');
         Route::get('recommendations', ListBuyerRecommendationsController::class)->name('recommendations.index');
