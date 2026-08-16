@@ -12,62 +12,91 @@ A marketplace prototype for M&A opportunities and financial assets.
 
 ### 1. Clone the repository
 
-```bash
-# Clone the project from GitHub
-git clone https://github.com/Ortemki/marketplace_prototype.git
+Clone the project from GitHub:
 
-# Enter the project directory
+```bash
+git clone https://github.com/Ortemki/marketplace_prototype.git
+```
+
+Enter the project directory:
+
+```bash
 cd marketplace_prototype
 ```
 
 ### 2. Environment setup
 
-```bash
-# Create a local .env file from the example
-cp .env.example .env
+Create a local `.env` file from the example (preconfigured for Docker + SQLite):
 
-# Create the SQLite database file (if it does not exist yet)
+```bash
+cp .env.example .env
+```
+
+Create the SQLite database file (if it does not exist yet):
+
+```bash
 touch database/database.sqlite
 ```
 
-Make sure your `.env` contains:
+### 3. Build the Docker image
 
-```env
-APP_URL=http://localhost:8085
-DB_CONNECTION=sqlite
-```
-
-### 3. Start the Docker container
+Build the application image (PHP, Composer, Node.js — **without starting the server**):
 
 ```bash
-# Build the image and start the container in the background
-docker compose up -d --build
+docker compose build
+```
+
+### 4. Install dependencies and initialize the app
+
+Run each command in a **one-off container**. These commands install dependencies and prepare the app, then exit — the web server is **not** started yet.
+
+Install PHP dependencies:
+
+```bash
+docker compose run --rm app composer install
+```
+
+Install JS dependencies:
+
+```bash
+docker compose run --rm app npm install
+```
+
+Generate `APP_KEY`:
+
+```bash
+docker compose run --rm app php artisan key:generate
+```
+
+Create database tables and seed demo data:
+
+```bash
+docker compose run --rm app php artisan migrate --seed
+```
+
+Build frontend assets:
+
+```bash
+docker compose run --rm app npm run build
+```
+
+### 5. Start the application
+
+Now start the container with the Laravel server:
+
+```bash
+docker compose up -d
 ```
 
 The app will be available at **http://localhost:8085**.
 
-### 4. Install dependencies and initialize the app
-
-All commands below run **inside the container**:
+If an old container with the same name already exists, remove it first:
 
 ```bash
-# PHP dependencies (Laravel, PHPUnit, etc.)
-docker exec n5deal-app composer install
-
-# JS dependencies (Vue, Vite, Tailwind)
-docker exec n5deal-app npm install
-
-# Generate APP_KEY for session encryption
-docker exec n5deal-app php artisan key:generate
-
-# Create database tables and seed demo data
-docker exec n5deal-app php artisan migrate --seed
-
-# Build the frontend for use without the Vite dev server
-docker exec n5deal-app npm run build
+docker rm -f n5deal-app
 ```
 
-### 5. Verify
+### 6. Verify
 
 Open in your browser: **http://localhost:8085**
 
@@ -167,30 +196,44 @@ Here, I deliberately **focused on the product essentials** — three roles, key 
 
 ---
 
-### Useful commands
+## Useful commands
+
+Stop the container:
 
 ```bash
-# Stop the container
 docker compose down
+```
 
-# Restart the container
+Restart the container:
+
+```bash
 docker compose restart
+```
 
-# View logs
+View logs:
+
+```bash
 docker compose logs -f
+```
 
-# Run tests
+Run tests:
+
+```bash
 docker exec n5deal-app php artisan test
+```
 
-# Recreate the database and demo data from scratch
+Recreate the database and demo data from scratch:
+
+```bash
 docker exec n5deal-app php artisan migrate:fresh --seed
 ```
 
-### Frontend development (optional)
+---
 
-If you need hot reload while working on Vue components:
+## Frontend development (optional)
+
+If you need hot reload while working on Vue components, run the Vite dev server in a second terminal (port 5173):
 
 ```bash
-# In a second terminal — Vite dev server (port 5173)
 docker exec -it n5deal-app npm run dev
 ```
