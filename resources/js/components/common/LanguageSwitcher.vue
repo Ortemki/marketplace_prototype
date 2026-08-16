@@ -1,8 +1,12 @@
 <template>
   <button
     type="button"
-    class="relative grid w-[104px] grid-cols-2 rounded-full p-1 text-[11px] font-bold tracking-wide"
-    :class="variant === 'brand' ? 'border border-white/40' : 'border border-line bg-white'"
+    class="relative grid w-[104px] grid-cols-2 rounded-full p-1 text-[11px] font-bold tracking-wide transition-opacity duration-200"
+    :class="[
+      variant === 'brand' ? 'border border-white/40' : 'border border-line bg-white',
+      localeChanging ? 'pointer-events-none opacity-60' : '',
+    ]"
+    :disabled="localeChanging"
     :aria-label="locale === 'en' ? 'Switch language to German' : 'Sprache auf Englisch wechseln'"
     @click="toggleLocale"
   >
@@ -36,10 +40,10 @@ const props = defineProps({
 });
 
 const locales = ['en', 'de'];
-const { locale, setLocale } = useI18n();
+const { locale, localeChanging, setLocale } = useI18n();
 
-function toggleLocale() {
-  setLocale(locale.value === 'en' ? 'de' : 'en');
+async function toggleLocale() {
+  await setLocale(locale.value === 'en' ? 'de' : 'en');
 }
 
 function buttonClass(code) {

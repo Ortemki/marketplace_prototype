@@ -13,6 +13,7 @@ return [
         'role_not_found' => 'The ":role" role is not configured in the project.',
         'buyer_profile_not_found' => 'Your buyer profile could not be found.',
         'asset_not_found' => 'This asset could not be found or is no longer available.',
+        'conversation_not_found' => 'This conversation could not be found.',
     ],
     'buyer' => [
         'insufficient_balance' => 'You do not have enough balance in this currency to complete the purchase.',

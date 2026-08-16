@@ -8,7 +8,7 @@ use App\Exceptions\Domain\Assets\AssetNotFoundException;
 use App\Exceptions\Domain\Messages\RecipientUnavailableException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Buyer\SendBuyerMessageRequest;
-use App\Http\Resources\Api\V1\Buyer\BuyerMessageResource;
+use App\Http\Resources\Api\V1\Buyer\BuyerChatMessageResource;
 use App\Services\Auth\AuthService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +35,7 @@ class SendBuyerMessageController extends Controller
             data: $request->getSendBuyerMessageDTO(),
         );
 
-        return (new BuyerMessageResource($message))
+        return (new BuyerChatMessageResource($message))
             ->response()
             ->setStatusCode(Response::HTTP_CREATED);
     }

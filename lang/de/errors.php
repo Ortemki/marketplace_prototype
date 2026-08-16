@@ -14,6 +14,7 @@ return [
         'role_not_found' => 'Die Rolle „:role“ ist im Projekt nicht konfiguriert.',
         'buyer_profile_not_found' => 'Ihr Käuferprofil konnte nicht gefunden werden.',
         'asset_not_found' => 'Dieses Asset konnte nicht gefunden werden oder ist nicht mehr verfügbar.',
+        'conversation_not_found' => 'Diese Unterhaltung konnte nicht gefunden werden.',
     ],
     'buyer' => [
         'insufficient_balance' => 'Sie haben nicht genug Guthaben in dieser Währung, um den Kauf abzuschließen.',

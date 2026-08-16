@@ -138,12 +138,17 @@ import AssetPurchaseModal from './AssetPurchaseModal.vue';
 import ContactSellerModal from './ContactSellerModal.vue';
 import { useI18n } from '../../i18n/locale';
 import { countryFlag, formatListingDate, licenseAbbreviation } from '../../utils/assetDisplay';
+import { buyerAssetUrl } from '../../utils/buyerNavigation';
 import { formatCompactPriceFromCents } from '../../utils/money';
 
 const props = defineProps({
   asset: {
     type: Object,
     required: true,
+  },
+  fromSource: {
+    type: String,
+    default: 'marketplace',
   },
 });
 
@@ -154,7 +159,7 @@ const { t } = useI18n();
 const openPurchase = ref(false);
 const openContact = ref(false);
 
-const assetUrl = computed(() => `/buyer/assets/${props.asset.slug}`);
+const assetUrl = computed(() => buyerAssetUrl(props.asset.slug, props.fromSource));
 
 function onPurchased() {
   emit('purchased', props.asset.slug);

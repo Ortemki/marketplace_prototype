@@ -1,28 +1,30 @@
 <template>
   <MarketplaceShell active-nav="home">
     <div class="space-y-5">
-      <a href="/buyer" class="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">
+      <a :href="backHref" class="inline-flex items-center gap-2 text-sm font-medium text-brand hover:underline">
         ← {{ t.marketplace.back_to_listings }}
       </a>
 
-      <div v-if="loading" class="py-16 text-center text-sm text-muted profile-loading-pulse">
-        {{ t.marketplace.loading_asset }}
-      </div>
+      <Transition name="content-panel" mode="out-in">
+        <div v-if="loading" key="loading" class="py-16 text-center text-sm text-muted profile-loading-pulse">
+          {{ t.marketplace.loading_asset }}
+        </div>
 
-      <div v-else-if="loadFailed" class="rounded-2xl border border-red-100 bg-red-50 px-5 py-6 text-center">
-        <p class="text-sm text-red-700">{{ t.marketplace.asset_not_found }}</p>
-        <a
-          href="/buyer"
-          class="mt-4 inline-block rounded-full border border-red-200 bg-white px-5 py-2 text-sm font-medium text-red-700 transition hover:border-red-300"
+        <div v-else-if="loadFailed" key="error" class="rounded-2xl border border-red-100 bg-red-50 px-5 py-6 text-center">
+          <p class="text-sm text-red-700">{{ t.marketplace.asset_not_found }}</p>
+          <a
+            :href="backHref"
+            class="mt-4 inline-block rounded-full border border-red-200 bg-white px-5 py-2 text-sm font-medium text-red-700 transition hover:border-red-300"
+          >
+            {{ t.marketplace.back_to_listings }}
+          </a>
+        </div>
+
+        <article
+          v-else-if="asset"
+          key="asset"
+          class="listing-card overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_8px_30px_rgba(15,40,90,0.06)]"
         >
-          {{ t.marketplace.back_to_listings }}
-        </a>
-      </div>
-
-      <article
-        v-else-if="asset"
-        class="listing-card overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_8px_30px_rgba(15,40,90,0.06)]"
-      >
         <div class="flex flex-col xl:flex-row">
           <div class="listing-card__flag flex shrink-0 flex-col items-center justify-center border-b border-line bg-[#fafbfd] px-6 py-8 xl:w-[150px] xl:border-b-0 xl:border-r">
             <div class="text-5xl leading-none">{{ countryFlag(asset.country_code) }}</div>
@@ -112,7 +114,8 @@
             </div>
           </div>
         </div>
-      </article>
+        </article>
+      </Transition>
     </div>
 
     <ContactSellerModal
@@ -142,7 +145,9 @@ import ContactSellerModal from '../../components/buyer/ContactSellerModal.vue';
 import MarketplaceShell from '../../components/layout/MarketplaceShell.vue';
 import { useI18n } from '../../i18n/locale';
 import { countryFlag, formatListingDate, licenseAbbreviation } from '../../utils/assetDisplay';
+import { resolveBuyerBackNavigation, readListingSourceFromSearch } from '../../utils/buyerNavigation';
 import { formatCompactPriceFromCents } from '../../utils/money';
+import { withMinimumDelay } from '../../utils/withMinimumDelay';
 
 const props = defineProps({
   assetSlug: {
@@ -158,6 +163,7 @@ const loadFailed = ref(false);
 const asset = ref(null);
 const openPurchase = ref(false);
 const openContact = ref(false);
+const backHref = resolveBuyerBackNavigation(readListingSourceFromSearch());
 
 const compactPrice = computed(() =>
   asset.value
@@ -190,8 +196,10 @@ async function loadAsset() {
   loadFailed.value = false;
 
   try {
-    const { data } = await axios.get(`/buyer/assets/${props.assetSlug}`);
-    asset.value = data;
+    await withMinimumDelay(async () => {
+      const { data } = await axios.get(`/buyer/assets/${props.assetSlug}`);
+      asset.value = data;
+    });
   } catch {
     loadFailed.value = true;
   } finally {

@@ -1,9 +1,12 @@
 import './bootstrap';
 import { createApp } from 'vue';
+import LocaleRoot from './components/common/LocaleRoot.vue';
 import { initI18n } from './i18n/locale';
 import BuyerAssetDetailPage from './pages/buyer/BuyerAssetDetailPage.vue';
 import BuyerHomePage from './pages/buyer/BuyerHomePage.vue';
+import BuyerMessagesPage from './pages/buyer/BuyerMessagesPage.vue';
 import BuyerProfilePage from './pages/buyer/BuyerProfilePage.vue';
+import BuyerRecommendationsPage from './pages/buyer/BuyerRecommendationsPage.vue';
 
 initI18n(window.__I18N__);
 
@@ -15,6 +18,8 @@ const pageComponents = {
   'buyer-home': BuyerHomePage,
   'buyer-profile': BuyerProfilePage,
   'buyer-asset': BuyerAssetDetailPage,
+  'buyer-messages': BuyerMessagesPage,
+  'buyer-recommendations': BuyerRecommendationsPage,
 };
 
 if (el) {
@@ -24,5 +29,8 @@ if (el) {
     ?? '';
   const props = page === 'buyer-asset' ? { assetSlug } : {};
 
-  createApp(component, props).mount(el);
+  createApp(LocaleRoot, {
+    pageComponent: component,
+    pageProps: props,
+  }).mount(el);
 }

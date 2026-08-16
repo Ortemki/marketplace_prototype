@@ -84,6 +84,8 @@ return [
     'employees_min' => ':min+ employees',
     'employees_unknown' => 'Headcount not disclosed',
     'signed_in_as' => ':name · :role',
+    'log_out' => 'Log out',
+    'logging_out' => 'Logging out…',
     'filters' => [
         'search' => 'Search',
         'search_placeholder' => 'Find the perfect Asset...',

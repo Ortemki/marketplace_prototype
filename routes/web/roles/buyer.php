@@ -13,7 +13,15 @@ Route::prefix('buyer')->name('buyer.')->group(function (): void {
         ->middleware(['auth', 'active', 'permission:assets.view'])
         ->name('assets.show');
 
+    Route::view('/recommendations', 'buyer.recommendations')
+        ->middleware(['auth', 'active', 'permission:assets.view'])
+        ->name('recommendations');
+
     Route::view('/profile', 'buyer.profile')
         ->middleware(['auth', 'active', 'permission:profile.update'])
         ->name('profile');
+
+    Route::view('/messages', 'buyer.messages')
+        ->middleware(['auth', 'active', 'permission:messages.send'])
+        ->name('messages');
 });

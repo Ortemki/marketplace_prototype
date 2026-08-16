@@ -84,6 +84,8 @@ return [
     'employees_min' => ':min+ Mitarbeitende',
     'employees_unknown' => 'Mitarbeiterzahl nicht angegeben',
     'signed_in_as' => ':name · :role',
+    'log_out' => 'Abmelden',
+    'logging_out' => 'Abmeldung…',
     'filters' => [
         'search' => 'Suche',
         'search_placeholder' => 'Finden Sie das perfekte Asset...',

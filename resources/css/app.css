@@ -13,3 +13,14 @@
     --color-line: #e6eaf2;
     --color-disabled: #d0d5dd;
 }
+
+.locale-fade-enter-active,
+.locale-fade-leave-active {
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.locale-fade-enter-from,
+.locale-fade-leave-to {
+    opacity: 0;
+    transform: translateY(8px);
+}

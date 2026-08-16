@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { computed, ref } from 'vue';
+import { withMinimumDelay } from '../utils/withMinimumDelay';
 
 const locale = ref('en');
+const localeChanging = ref(false);
 const catalogs = ref({
     en: {},
     de: {},
@@ -19,6 +21,10 @@ export function initI18n(payload) {
     applyClientLocale(initial);
 }
 
+export function finishLocaleTransition() {
+    localeChanging.value = false;
+}
+
 export function useI18n() {
     const t = computed(() => catalogs.value[locale.value] ?? catalogs.value.en);
 
@@ -27,12 +33,25 @@ export function useI18n() {
             return;
         }
 
+        if (next === locale.value || localeChanging.value) {
+            return;
+        }
+
+        localeChanging.value = true;
         locale.value = next;
         applyClientLocale(next);
-        await axios.post('/locale', { locale: next });
+
+        try {
+            await withMinimumDelay(async () => {
+                await axios.post('/locale', { locale: next });
+            });
+        } catch (error) {
+            finishLocaleTransition();
+            throw error;
+        }
     }
 
-    return { locale, t, setLocale };
+    return { locale, localeChanging, t, setLocale };
 }
 
 function applyClientLocale(next) {

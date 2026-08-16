@@ -36,7 +36,8 @@
     position: relative;
 }
 
-.budget-row-leave-active {
+.budget-row-leave-active,
+.asset-list-leave-active {
     position: absolute;
     left: 0;
     right: 0;
@@ -161,8 +162,47 @@
     transition: box-shadow 0.25s ease, transform 0.25s ease;
 }
 
-.floating-toolbar {
-    animation: float-up 0.35s ease;
+.content-panel-enter-active,
+.content-panel-leave-active {
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.content-panel-enter-from,
+.content-panel-leave-to {
+    opacity: 0;
+    transform: translateY(10px);
+}
+
+.advanced-filters__caret {
+    display: inline-block;
+    font-size: 0.72rem;
+    color: #64748b;
+    transition: transform 0.28s ease;
+}
+
+.advanced-filters--open .advanced-filters__caret {
+    transform: rotate(90deg);
+}
+
+.advanced-filters__panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.32s ease;
+}
+
+.advanced-filters--open .advanced-filters__panel {
+    grid-template-rows: 1fr;
+}
+
+.advanced-filters__content {
+    min-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.24s ease 0.04s;
+}
+
+.advanced-filters--open .advanced-filters__content {
+    opacity: 1;
 }
 
 .detail-tab {
@@ -240,16 +280,4 @@
 .purchase-modal-overlay {
     background: rgba(11, 27, 74, 0.45);
     backdrop-filter: blur(2px);
-}
-
-@keyframes float-up {
-    from {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }

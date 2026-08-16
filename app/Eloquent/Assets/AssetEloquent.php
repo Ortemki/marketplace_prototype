@@ -12,7 +12,7 @@ use App\Models\Dictionaries\Category;
 use App\Models\Dictionaries\Currency;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-
+use Illuminate\Database\Eloquent\Collection;
 class AssetEloquent
 {
     public function __construct(
@@ -66,6 +66,45 @@ class AssetEloquent
                 perPage: $filters->perPage,
                 page: $filters->page,
             );
+    }
+
+    /**
+     * @param list<int> $categoryIds
+     */
+    public function paginateForBuyerByCategoryIds(array $categoryIds, int $page, int $perPage): LengthAwarePaginator
+    {
+        return $this->visibleAssetsQuery()
+            ->whereIn('category_id', $categoryIds)
+            ->orderByDesc('is_validated')
+            ->orderByDesc('created_at')
+            ->paginate(
+                perPage: $perPage,
+                page: $page,
+            );
+    }
+
+    /**
+     * @param list<int> $categoryIds
+     */
+    public function countForBuyerByCategoryIds(array $categoryIds): int
+    {
+        return $this->visibleAssetsQuery()
+            ->whereIn('category_id', $categoryIds)
+            ->count();
+    }
+
+    /**
+     * @param list<int> $categoryIds
+     * @return Collection<int, Asset>
+     */
+    public function previewForBuyerByCategoryIds(array $categoryIds, int $limit): Collection
+    {
+        return $this->visibleAssetsQuery()
+            ->whereIn('category_id', $categoryIds)
+            ->orderByDesc('is_validated')
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
     }
 
     /**
